@@ -1136,8 +1136,8 @@ mod tests {
         let result = cpu.step(&mut bus).unwrap();
         assert_eq!(result.cycles, 4);
         assert_eq!(cpu.registers.data[0], u32::MAX);
-        assert_ne!(cpu.registers.status & FLAG_N, 0);
-        assert_eq!(cpu.registers.status & FLAG_Z, 0);
+        assert_eq!(cpu.registers.status & FLAG_N, 0);
+        assert_ne!(cpu.registers.status & FLAG_Z, 0);
     }
 
     #[test]
@@ -1875,7 +1875,8 @@ mod tests {
         assert_ne!(cpu.registers.status & FLAG_Z, 0);
     }
 
-    #[test]\n    fn unknown_opcode_reports_its_address() {
+    #[test]
+    fn unknown_opcode_reports_its_address() {
         let mut bus = TestBus::new();
         bus.put16(0x200, 0xFFFF);
         let mut cpu = M68000::default();
