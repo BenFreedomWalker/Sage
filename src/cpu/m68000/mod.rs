@@ -245,7 +245,8 @@ impl M68000 {
                 match size { 1 => bus.write8(a, value as u8), 2 => bus.write16(a, value as u16), _ => bus.write32(a, value) }
             }
             6 => {
-                let a = self.indexed_address(bus, self.registers.address[reg]);
+                let base = self.registers.address[reg];
+                let a = self.indexed_address(bus, base);
                 match size { 1 => bus.write8(a, value as u8), 2 => bus.write16(a, value as u16), _ => bus.write32(a, value) }
             }
             7 => match reg {
@@ -471,6 +472,37 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.address[1], 0xFFFF_8001);
         assert_ne!(cpu.registers.status & FLAG_Z, 0);
+    }
+
+
+    #[test]
+    fn move_word_uses_brief_indexed_addressing() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x3030); // MOVE.W (4,A0,D1.W),D0
+        bus.put16(0x202, 0x1004); // D1.W + displacement 4
+        bus.put16(0x3006, 0xCAFE);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x3000;
+        cpu.registers.data[1] = 2;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFFFF, 0xCAFE);
+        assert_eq!(cpu.registers.pc, 0x204);
+    }
+
+    #[test]
+    fn move_word_uses_pc_relative_displacement() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x303A); // MOVE.W (d16,PC),D0
+        bus.put16(0x202, 0x0010);
+        bus.put16(0x212, 0xBEEF);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFFFF, 0xBEEF);
+        assert_eq!(cpu.registers.pc, 0x204);
     }
 
     #[test]
