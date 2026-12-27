@@ -435,6 +435,85 @@ impl M68000 {
                 }
             }
             if ea_mode == 0 { 4 } else { 8 }
+        } else if opcode & 0xF000 == 0xE000 {
+            // Register shifts/rotates and one-bit memory shifts.
+            let memory_form = opcode & 0x00C0 == 0x00C0;
+            let (size, mode, reg, kind, left, count) = if memory_form {
+                let mode = ((opcode >> 3) & 7) as u8;
+                let reg = (opcode & 7) as usize;
+                if !(matches!(mode, 2..=6) || (mode == 7 && reg <= 1)) {
+                    return Err(CpuFault::IllegalInstruction { opcode, address });
+                }
+                let operation = ((opcode >> 9) & 7) as u8;
+                (2, mode, reg, operation >> 1, operation & 1 != 0, 1)
+            } else {
+                let size = match (opcode >> 6) & 3 {
+                    0 => 1, 1 => 2, 2 => 4,
+                    _ => return Err(CpuFault::IllegalInstruction { opcode, address }),
+                };
+                let count = if opcode & 0x20 != 0 {
+                    (self.registers.data[((opcode >> 9) & 7) as usize] & 63) as u8
+                } else {
+                    let encoded = ((opcode >> 9) & 7) as u8;
+                    if encoded == 0 { 8 } else { encoded }
+                };
+                (size, 0, 0, ((opcode >> 3) & 3) as u8,
+                 opcode & 0x0100 != 0, count)
+            };
+            let mask = Self::size_mask(size);
+            let sign = 1u32 << (size * 8 - 1);
+            let old_x = self.registers.status & FLAG_X != 0;
+            let data_reg = (opcode & 7) as usize;
+            let mut value = if memory_form {
+                self.read_ea(bus, mode, reg, size)
+                    .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?
+            } else {
+                self.registers.data[data_reg] & mask
+            };
+            let mut extend = old_x;
+            let mut carry = false;
+            let mut overflow = false;
+            for _ in 0..count {
+                let old_sign = value & sign != 0;
+                let outgoing = if left { value & sign != 0 } else { value & 1 != 0 };
+                value = match kind {
+                    0 => if left { (value << 1) & mask } else { (value >> 1) | (value & sign) },
+                    1 => if left { (value << 1) & mask } else { value >> 1 },
+                    2 => {
+                        let incoming = extend as u32;
+                        let next = if left { ((value << 1) | incoming) & mask }
+                                   else { (value >> 1) | ((incoming << (size * 8 - 1)) & mask) };
+                        extend = outgoing;
+                        next
+                    }
+                    _ => if left { ((value << 1) | outgoing as u32) & mask }
+                         else { (value >> 1) | ((outgoing as u32) * sign) },
+                };
+                if kind == 0 && left && old_sign != (value & sign != 0) {
+                    overflow = true;
+                }
+                carry = outgoing;
+                if kind != 3 { extend = outgoing; }
+            }
+            let mut flags = self.registers.status & !(FLAG_N | FLAG_Z | FLAG_V | FLAG_C);
+            if value == 0 { flags |= FLAG_Z; }
+            if value & sign != 0 { flags |= FLAG_N; }
+            if count != 0 && carry { flags |= FLAG_C; }
+            if overflow { flags |= FLAG_V; }
+            if kind != 3 && count != 0 {
+                flags &= !FLAG_X;
+                if extend { flags |= FLAG_X; }
+            }
+            if kind == 2 && count == 0 && old_x { flags |= FLAG_C; }
+            self.registers.status = flags;
+            if memory_form {
+                self.write_ea(bus, mode, reg, size, value)
+                    .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            } else {
+                self.registers.data[data_reg] =
+                    (self.registers.data[data_reg] & !mask) | (value & mask);
+            }
+            if memory_form { 8 } else { 6 + count * 2 }
         } else if opcode & 0xFF00 == 0x4200
             || opcode & 0xFF00 == 0x4A00
             || opcode & 0xFF00 == 0x4400
@@ -818,6 +897,48 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0], 0x8000_0000);
         assert_ne!(cpu.registers.status & FLAG_N, 0);
+    }
+
+
+    #[test]
+    fn register_logical_shift_left_and_arithmetic_shift_right() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xE348); // LSL.W #1,D0
+        bus.put16(0x202, 0xE240); // ASR.W #1,D0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x0000_4001;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFFFF, 0x8002);
+        assert_ne!(cpu.registers.status & FLAG_C, 0);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFFFF, 0xC001);
+    }
+
+    #[test]
+    fn rotate_through_extend_uses_and_updates_extend_flag() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xE350); // ROXL.W #1,D0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x8000;
+        cpu.registers.status |= FLAG_X;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFFFF, 1);
+        assert_ne!(cpu.registers.status & FLAG_X, 0);
+        assert_ne!(cpu.registers.status & FLAG_C, 0);
+    }
+
+    #[test]
+    fn memory_shift_operates_on_word_effective_address() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xE7D0); // LSL.W (A0)
+        bus.put16(0x3000, 0x4001);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x3000;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(bus.read16(0x3000), 0x8002);
     }
 
     #[test]
