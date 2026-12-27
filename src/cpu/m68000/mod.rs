@@ -9,7 +9,6 @@ pub const FLAG_V: u16 = 1 << 1;
 pub const FLAG_Z: u16 = 1 << 2;
 pub const FLAG_N: u16 = 1 << 3;
 pub const FLAG_X: u16 = 1 << 4;
-const CONDITION_MASK: u16 = FLAG_N | FLAG_Z | FLAG_V | FLAG_C;
 
 pub trait Bus {
     fn read8(&mut self, address: u32) -> u8;
@@ -121,6 +120,115 @@ impl M68000 {
         value
     }
 
+
+    fn size_mask(size: u8) -> u32 {
+        match size { 1 => 0xFF, 2 => 0xFFFF, _ => u32::MAX }
+    }
+
+    fn ea_step(size: u8, register: usize) -> u32 {
+        if size == 1 && register == 7 { 2 } else { size as u32 }
+    }
+
+    fn set_nz(&mut self, value: u32, size: u8) {
+        let mask = Self::size_mask(size);
+        let sign = 1u32 << (size * 8 - 1);
+        let value = value & mask;
+        self.registers.status &= !(FLAG_N | FLAG_Z | FLAG_V | FLAG_C);
+        if value == 0 { self.registers.status |= FLAG_Z; }
+        if value & sign != 0 { self.registers.status |= FLAG_N; }
+    }
+
+    fn fetch32<B: Bus>(&mut self, bus: &mut B) -> u32 {
+        let high = self.fetch16(bus) as u32;
+        let low = self.fetch16(bus) as u32;
+        (high << 16) | low
+    }
+
+    fn read_ea<B: Bus>(&mut self, bus: &mut B, mode: u8, reg: usize, size: u8)
+        -> Result<u32, ()>
+    {
+        let value = match mode {
+            0 => self.registers.data[reg],
+            1 => self.registers.address[reg],
+            2 => {
+                let a = self.registers.address[reg];
+                match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
+            }
+            3 => {
+                let a = self.registers.address[reg];
+                let v = match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) };
+                self.registers.address[reg] = a.wrapping_add(Self::ea_step(size, reg));
+                v
+            }
+            4 => {
+                let a = self.registers.address[reg].wrapping_sub(Self::ea_step(size, reg));
+                self.registers.address[reg] = a;
+                match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
+            }
+            5 => {
+                let d = self.fetch16(bus) as i16 as i32 as u32;
+                let a = self.registers.address[reg].wrapping_add(d);
+                match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
+            }
+            7 => match reg {
+                0 => {
+                    let a = self.fetch16(bus) as i16 as i32 as u32;
+                    match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => return Err(()) }
+                }
+                1 => {
+                    let a = self.fetch32(bus);
+                    match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
+                }
+                4 => match size { 1 => (self.fetch16(bus) & 0xFF) as u32, 2 => self.fetch16(bus) as u32, _ => self.fetch32(bus) },
+                _ => return Err(()),
+            },
+            _ => return Err(()),
+        };
+        Ok(value & Self::size_mask(size))
+    }
+
+    fn write_ea<B: Bus>(&mut self, bus: &mut B, mode: u8, reg: usize, size: u8, value: u32)
+        -> Result<(), ()>
+    {
+        let mask = Self::size_mask(size);
+        let value = value & mask;
+        match mode {
+            0 => self.registers.data[reg] = (self.registers.data[reg] & !mask) | value,
+            1 => self.registers.address[reg] = if size == 2 { (value as u16 as i16 as i32) as u32 } else { value },
+            2 | 3 | 4 => {
+                let a = if mode == 4 {
+                    let a = self.registers.address[reg].wrapping_sub(Self::ea_step(size, reg));
+                    self.registers.address[reg] = a;
+                    a
+                } else { self.registers.address[reg] };
+                match size { 1 => bus.write8(a, value as u8), 2 => bus.write16(a, value as u16), _ => bus.write32(a, value) }
+                if mode == 3 {
+                    self.registers.address[reg] = a.wrapping_add(Self::ea_step(size, reg));
+                }
+            }
+            5 => {
+                let d = self.fetch16(bus) as i16 as i32 as u32;
+                let a = self.registers.address[reg].wrapping_add(d);
+                match size { 1 => bus.write8(a, value as u8), 2 => bus.write16(a, value as u16), _ => bus.write32(a, value) }
+            }
+            7 => match reg {
+                0 => {
+                    let a = self.fetch16(bus) as i16 as i32 as u32;
+                    if size == 1 { bus.write8(a, value as u8); }
+                    else if size == 2 { bus.write16(a, value as u16); }
+                    else { return Err(()); }
+                }
+                1 => {
+                    let a = self.fetch32(bus);
+                    match size { 1 => bus.write8(a, value as u8), 2 => bus.write16(a, value as u16), _ => bus.write32(a, value) }
+                }
+                _ => return Err(()),
+            },
+            _ => return Err(()),
+        }
+        Ok(())
+    }
+
     fn set_nz_long(&mut self, value: u32) {
         self.registers.status &= !(FLAG_N | FLAG_Z | FLAG_V | FLAG_C);
         if value == 0 {
@@ -140,7 +248,27 @@ impl M68000 {
         let address = self.registers.pc;
         let opcode = self.fetch16(bus);
 
-        let cycles = if opcode == 0x4E71 {
+        let cycles = if opcode & 0xC000 == 0x0000
+            && matches!((opcode >> 12) & 0xF, 1 | 2 | 3)
+        {
+            // MOVE.B / MOVE.L / MOVE.W, including MOVEA destinations.
+            let size = match opcode >> 12 { 1 => 1, 2 => 4, _ => 2 };
+            let sm = ((opcode >> 3) & 7) as u8;
+            let sr = (opcode & 7) as usize;
+            let dm = ((opcode >> 6) & 7) as u8;
+            let dr = ((opcode >> 9) & 7) as usize;
+            let source_valid = sm != 7 || sr <= 4;
+            let dest_valid = match dm { 0 | 2 | 3 | 4 | 5 => true, 1 => size != 1, 7 => dr <= 1, _ => false };
+            if !source_valid || !dest_valid {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let value = self.read_ea(bus, sm, sr, size)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            self.write_ea(bus, dm, dr, size, value)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            if dm != 1 { self.set_nz(value, size); }
+            4
+        } else if opcode == 0x4E71 {
             4 // NOP
         } else if opcode & 0xF100 == 0x7000 {
             // MOVEQ #imm, Dn
