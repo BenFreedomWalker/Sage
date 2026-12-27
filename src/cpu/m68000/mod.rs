@@ -1834,7 +1834,7 @@ mod tests {
         assert_eq!(cpu.registers.data[0] & 0xFF, 9);
     }
 
-    fn unknown_opcode_reports_its_address() {
+    #[test]\n    fn unknown_opcode_reports_its_address() {
         let mut bus = TestBus::new();
         bus.put16(0x200, 0xFFFF);
         let mut cpu = M68000::default();
