@@ -1,7 +1,53 @@
 //! Motorola 68000 execution core.
 //!
-//! The CPU is deliberately kept independent of the Genesis bus so it can be
-//! tested in isolation and reused by other 68000-based systems.
+//! The CPU is independent of the Genesis bus. The initial interpreter covers
+//! common control-flow and register instructions; unsupported opcodes report
+//! an explicit fault rather than silently behaving as NOPs.
+
+pub const FLAG_C: u16 = 1 << 0;
+pub const FLAG_V: u16 = 1 << 1;
+pub const FLAG_Z: u16 = 1 << 2;
+pub const FLAG_N: u16 = 1 << 3;
+pub const FLAG_X: u16 = 1 << 4;
+const CONDITION_MASK: u16 = FLAG_N | FLAG_Z | FLAG_V | FLAG_C;
+
+pub trait Bus {
+    fn read8(&mut self, address: u32) -> u8;
+    fn write8(&mut self, address: u32, value: u8);
+
+    fn read16(&mut self, address: u32) -> u16 {
+        let high = self.read8(address) as u16;
+        let low = self.read8(address.wrapping_add(1)) as u16;
+        (high << 8) | low
+    }
+
+    fn write16(&mut self, address: u32, value: u16) {
+        self.write8(address, (value >> 8) as u8);
+        self.write8(address.wrapping_add(1), value as u8);
+    }
+
+    fn read32(&mut self, address: u32) -> u32 {
+        let high = self.read16(address) as u32;
+        let low = self.read16(address.wrapping_add(2)) as u32;
+        (high << 16) | low
+    }
+
+    fn write32(&mut self, address: u32, value: u32) {
+        self.write16(address, (value >> 16) as u16);
+        self.write16(address.wrapping_add(2), value as u16);
+    }
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum CpuFault {
+    IllegalInstruction { opcode: u16, address: u32 },
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct StepResult {
+    pub opcode: u16,
+    pub cycles: u8,
+}
 
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub struct Registers {
@@ -22,11 +68,114 @@ impl M68000 {
         self.registers = Registers::default();
         self.registers.address[7] = initial_stack_pointer;
         self.registers.pc = initial_pc;
+        self.registers.status = 0x2700;
         self.stopped = false;
     }
 
     pub fn supervisor(&self) -> bool {
         self.registers.status & 0x2000 != 0
+    }
+
+    pub fn condition_true(&self, condition: u8) -> bool {
+        let sr = self.registers.status;
+        let c = sr & FLAG_C != 0;
+        let v = sr & FLAG_V != 0;
+        let z = sr & FLAG_Z != 0;
+        let n = sr & FLAG_N != 0;
+        match condition & 0x0F {
+            0x0 => true,             // T
+            0x1 => false,            // F
+            0x2 => !c && !z,         // HI
+            0x3 => c || z,           // LS
+            0x4 => !c,               // CC
+            0x5 => c,                // CS
+            0x6 => !z,               // NE
+            0x7 => z,                // EQ
+            0x8 => !v,               // VC
+            0x9 => v,                // VS
+            0xA => !n,               // PL
+            0xB => n,                // MI
+            0xC => n == v,           // GE
+            0xD => n != v,           // LT
+            0xE => !z && n == v,     // GT
+            _ => z || n != v,        // LE
+        }
+    }
+
+    fn fetch16<B: Bus>(&mut self, bus: &mut B) -> u16 {
+        let value = bus.read16(self.registers.pc);
+        self.registers.pc = self.registers.pc.wrapping_add(2);
+        value
+    }
+
+    fn push32<B: Bus>(&mut self, bus: &mut B, value: u32) {
+        let sp = self.registers.address[7].wrapping_sub(4);
+        self.registers.address[7] = sp;
+        bus.write32(sp, value);
+    }
+
+    fn pop32<B: Bus>(&mut self, bus: &mut B) -> u32 {
+        let sp = self.registers.address[7];
+        let value = bus.read32(sp);
+        self.registers.address[7] = sp.wrapping_add(4);
+        value
+    }
+
+    fn set_nz_long(&mut self, value: u32) {
+        self.registers.status &= !(FLAG_N | FLAG_Z | FLAG_V | FLAG_C);
+        if value == 0 {
+            self.registers.status |= FLAG_Z;
+        }
+        if value & 0x8000_0000 != 0 {
+            self.registers.status |= FLAG_N;
+        }
+    }
+
+    /// Execute one instruction and return its base 68000 cycle count.
+    pub fn step<B: Bus>(&mut self, bus: &mut B) -> Result<StepResult, CpuFault> {
+        if self.stopped {
+            return Ok(StepResult { opcode: 0x4E72, cycles: 4 });
+        }
+
+        let address = self.registers.pc;
+        let opcode = self.fetch16(bus);
+
+        let cycles = if opcode == 0x4E71 {
+            4 // NOP
+        } else if opcode & 0xF100 == 0x7000 {
+            // MOVEQ #imm, Dn
+            let register = ((opcode >> 9) & 7) as usize;
+            let immediate = (opcode as u8 as i8 as i32) as u32;
+            self.registers.data[register] = immediate;
+            self.set_nz_long(immediate);
+            4
+        } else if opcode & 0xF000 == 0x6000 {
+            // Bcc / BRA / BSR. A zero byte selects a signed extension word.
+            let condition = ((opcode >> 8) & 0x0F) as u8;
+            let displacement = if opcode as u8 == 0 {
+                self.fetch16(bus) as i16 as i32
+            } else {
+                opcode as u8 as i8 as i32
+            };
+            let take = condition == 0 || condition == 1 || self.condition_true(condition);
+            if take {
+                if condition == 1 {
+                    self.push32(bus, self.registers.pc);
+                }
+                self.registers.pc = self.registers.pc.wrapping_add(displacement as u32);
+                if condition == 1 { 18 } else { 10 }
+            } else {
+                8
+            }
+        } else if opcode == 0x4E75 {
+            // RTS
+            self.registers.pc = self.pop32(bus);
+            16
+        } else {
+            return Err(CpuFault::IllegalInstruction { opcode, address });
+        };
+
+        Ok(StepResult { opcode, cycles })
     }
 }
 
@@ -34,12 +183,97 @@ impl M68000 {
 mod tests {
     use super::*;
 
+    #[derive(Default)]
+    struct TestBus {
+        memory: Vec<u8>,
+    }
+
+    impl TestBus {
+        fn new() -> Self {
+            Self { memory: vec![0; 0x10000] }
+        }
+
+        fn put16(&mut self, address: usize, value: u16) {
+            self.memory[address] = (value >> 8) as u8;
+            self.memory[address + 1] = value as u8;
+        }
+    }
+
+    impl Bus for TestBus {
+        fn read8(&mut self, address: u32) -> u8 {
+            self.memory[address as usize]
+        }
+
+        fn write8(&mut self, address: u32, value: u8) {
+            self.memory[address as usize] = value;
+        }
+    }
+
     #[test]
     fn reset_loads_initial_stack_and_program_counter() {
         let mut cpu = M68000::default();
         cpu.reset(0x00FF_FF00, 0x0000_0200);
         assert_eq!(cpu.registers.address[7], 0x00FF_FF00);
         assert_eq!(cpu.registers.pc, 0x200);
+        assert!(cpu.supervisor());
         assert!(!cpu.stopped);
+    }
+
+    #[test]
+    fn executes_moveq_and_updates_condition_codes() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x70FF); // MOVEQ #-1, D0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+
+        let result = cpu.step(&mut bus).unwrap();
+        assert_eq!(result.cycles, 4);
+        assert_eq!(cpu.registers.data[0], u32::MAX);
+        assert_ne!(cpu.registers.status & FLAG_N, 0);
+        assert_eq!(cpu.registers.status & FLAG_Z, 0);
+    }
+
+    #[test]
+    fn branch_equal_uses_extension_word() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x6700); // BEQ with word displacement
+        bus.put16(0x202, 0x0006);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.status |= FLAG_Z;
+
+        let result = cpu.step(&mut bus).unwrap();
+        assert_eq!(result.cycles, 10);
+        assert_eq!(cpu.registers.pc, 0x20A);
+    }
+
+    #[test]
+    fn bsr_pushes_return_address_and_rts_restores_it() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x6104); // BSR +4
+        bus.put16(0x206, 0x4E75); // RTS
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.pc, 0x206);
+        assert_eq!(cpu.registers.address[7], 0x7FFC);
+        assert_eq!(bus.read32(0x7FFC), 0x202);
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.pc, 0x202);
+        assert_eq!(cpu.registers.address[7], 0x8000);
+    }
+
+    #[test]
+    fn unknown_opcode_reports_its_address() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xFFFF);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        assert_eq!(
+            cpu.step(&mut bus),
+            Err(CpuFault::IllegalInstruction { opcode: 0xFFFF, address: 0x200 })
+        );
     }
 }
