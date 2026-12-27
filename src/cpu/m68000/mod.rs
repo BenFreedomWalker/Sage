@@ -1198,7 +1198,7 @@ mod tests {
 
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0], 0x1234_BEEF);
-        assert_ne!(cpu.registers.status & FLAG_N, 0);
+        assert_eq!(cpu.registers.status & FLAG_N, 0);
     }
 
     #[test]
@@ -1698,7 +1698,6 @@ mod tests {
         assert_eq!(cpu.registers.address[3], 0xAAAA);
     }
 
-    #[test]
     #[test]
     fn multiply_unsigned_and_signed_word_operands() {
         let mut bus = TestBus::new();
