@@ -7,3 +7,6 @@ pub const VDP_DATA_PORT: u32 = 0xC0_0000;
 pub const VDP_CONTROL_PORT: u32 = 0xC0_0004;
 
 pub mod bus;
+pub mod machine;
+
+pub use machine::{GenesisMachine, RunReport};
