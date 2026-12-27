@@ -61,7 +61,7 @@ impl GenesisHeader {
         let bytes = rom.get(HEADER_OFFSET..HEADER_OFFSET + HEADER_LENGTH)?;
         let mut header = [0; HEADER_LENGTH];
         header.copy_from_slice(bytes);
-        (header.get(0..16)? == b"SEGA MEGA DRIVE").then_some(Self { bytes: header })
+        (header.get(0..16)? == b"SEGA MEGA DRIVE ").then_some(Self { bytes: header })
     }
 
     fn field(&self, start: usize, end: usize) -> String {
