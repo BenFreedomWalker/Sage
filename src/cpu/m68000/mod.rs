@@ -59,12 +59,14 @@ pub struct Registers {
 #[derive(Clone, Debug, Default)]
 pub struct M68000 {
     pub registers: Registers,
+    pub usp: u32,
     pub stopped: bool,
 }
 
 impl M68000 {
     pub fn reset(&mut self, initial_stack_pointer: u32, initial_pc: u32) {
         self.registers = Registers::default();
+        self.usp = 0;
         self.registers.address[7] = initial_stack_pointer;
         self.registers.pc = initial_pc;
         self.registers.status = 0x2700;
@@ -411,6 +413,24 @@ impl M68000 {
                     .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
             }
             if mode == 0 { 8 } else { 12 }
+        } else if opcode & 0xF1F8 == 0xC140
+            || opcode & 0xF1F8 == 0xC148
+            || opcode & 0xF1F8 == 0xC188
+        {
+            // EXG: exchange data/data, address/address, or data/address registers.
+            let x = ((opcode >> 9) & 7) as usize;
+            let y = (opcode & 7) as usize;
+            match opcode & 0xF1F8 {
+                0xC140 => self.registers.data.swap(x, y),
+                0xC148 => self.registers.address.swap(x, y),
+                0xC188 => {
+                    let value = self.registers.data[x];
+                    self.registers.data[x] = self.registers.address[y];
+                    self.registers.address[y] = value;
+                }
+                _ => unreachable!(),
+            }
+            6
         } else if matches!(opcode >> 12, 0x8 | 0x9 | 0xB | 0xC | 0xD) {
             let family = (opcode >> 12) as u8;
             let data_reg = ((opcode >> 9) & 7) as usize;
@@ -550,6 +570,33 @@ impl M68000 {
                     (self.registers.data[data_reg] & !mask) | (value & mask);
             }
             if memory_form { 8 } else { 6 + count * 2 }
+        } else if opcode & 0xFFF8 == 0x4E50 {
+            // LINK An,#displacement
+            let register = (opcode & 7) as usize;
+            let displacement = self.fetch16(bus) as i16 as i32 as u32;
+            self.push32(bus, self.registers.address[register]);
+            self.registers.address[register] = self.registers.address[7];
+            self.registers.address[7] = self.registers.address[7].wrapping_add(displacement);
+            16
+        } else if opcode & 0xFFF8 == 0x4E58 {
+            // UNLK An
+            let register = (opcode & 7) as usize;
+            self.registers.address[7] = self.registers.address[register];
+            let value = self.pop32(bus);
+            self.registers.address[register] = value;
+            12
+        } else if opcode & 0xFFF0 == 0x4E60 || opcode & 0xFFF0 == 0x4E68 {
+            // MOVE between an address register and the user stack pointer.
+            if !self.supervisor() {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let register = (opcode & 7) as usize;
+            if opcode & 0xFFF8 == 0x4E60 {
+                self.usp = self.registers.address[register];
+            } else {
+                self.registers.address[register] = self.usp;
+            }
+            4
         } else if opcode & 0xF1C0 == 0x41C0 {
             // LEA <control EA>,An
             let mode = ((opcode >> 3) & 7) as u8;
@@ -1060,6 +1107,77 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.pc, 0x4560);
         assert_eq!(cpu.registers.address[7], 0x8000);
+    }
+
+
+    #[test]
+    fn link_and_unlink_manage_a_stack_frame() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4E50); // LINK A0,#-8
+        bus.put16(0x202, 0xFFF8);
+        bus.put16(0x204, 0x4E58); // UNLK A0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x1234;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[0], 0x7FFC);
+        assert_eq!(cpu.registers.address[7], 0x7FF4);
+        assert_eq!(bus.read32(0x7FFC), 0x1234);
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[0], 0x1234);
+        assert_eq!(cpu.registers.address[7], 0x8000);
+    }
+
+    #[test]
+    fn move_usp_transfers_values_in_supervisor_mode() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4E60); // MOVE A0,USP
+        bus.put16(0x202, 0x4E68); // MOVE USP,A0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x1234_5678;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.usp, 0x1234_5678);
+        cpu.registers.address[0] = 0;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[0], 0x1234_5678);
+    }
+
+    #[test]
+    fn move_usp_is_privileged() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4E60);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.status &= !0x2000;
+        assert!(matches!(cpu.step(&mut bus), Err(CpuFault::IllegalInstruction { .. })));
+    }
+
+    #[test]
+    fn exg_swaps_data_address_and_address_registers() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xC141); // EXG D0,D1
+        bus.put16(0x202, 0xC349); // EXG A1,A3
+        bus.put16(0x204, 0xC188); // EXG D0,A0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x1111;
+        cpu.registers.data[1] = 0x2222;
+        cpu.registers.address[1] = 0xAAAA;
+        cpu.registers.address[3] = 0xBBBB;
+        cpu.registers.address[0] = 0x3333;
+
+        cpu.step(&mut bus).unwrap();
+        cpu.step(&mut bus).unwrap();
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x3333);
+        assert_eq!(cpu.registers.data[1], 0x2222);
+        assert_eq!(cpu.registers.address[0], 0x1111);
+        assert_eq!(cpu.registers.address[1], 0xBBBB);
+        assert_eq!(cpu.registers.address[3], 0xAAAA);
     }
 
     #[test]
