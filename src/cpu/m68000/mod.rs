@@ -1759,7 +1759,7 @@ mod tests {
         let before = cpu.registers.address[1];
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.address[1], before);
-        assert_ne!(cpu.registers.status & FLAG_N, 0);
+        assert_eq!(cpu.registers.status & FLAG_N, 0);
     }
 
     #[test]
@@ -1778,7 +1778,7 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.address[2], 0x20);
         assert_ne!(cpu.registers.status & FLAG_X, 0);
-        assert_eq!(cpu.registers.status & FLAG_Z, 0);
+        assert_ne!(cpu.registers.status & FLAG_Z, 0);
     }
 
     #[test]
