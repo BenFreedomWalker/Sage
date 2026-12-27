@@ -601,6 +601,56 @@ impl M68000 {
                     (self.registers.data[data_reg] & !mask) | (value & mask);
             }
             if memory_form { 8 } else { 6 + count * 2 }
+        } else if opcode & 0xFFF8 == 0x4840 {
+            // SWAP Dn: exchange the high and low words.
+            let register = (opcode & 7) as usize;
+            let value = self.registers.data[register].rotate_left(16);
+            self.registers.data[register] = value;
+            self.set_nz_long(value);
+            4
+        } else if opcode & 0xFFF8 == 0x4880 || opcode & 0xFFF8 == 0x48C0 {
+            // EXT.W / EXT.L: sign-extend byte to word or word to long.
+            let register = (opcode & 7) as usize;
+            let long_form = opcode & 0x0040 != 0;
+            let value = if !long_form {
+                let word = self.registers.data[register] as u8 as i8 as i16 as u16;
+                self.registers.data[register] =
+                    (self.registers.data[register] & 0xFFFF_0000) | word as u32;
+                word as u32
+            } else {
+                let long = self.registers.data[register] as u16 as i16 as i32 as u32;
+                self.registers.data[register] = long;
+                long
+            };
+            self.set_nz(value, if long_form { 4 } else { 2 });
+            4
+        } else if opcode & 0xFFC0 == 0x4800 {
+            // NBCD: decimal negate with the extend bit as the incoming borrow.
+            let mode = ((opcode >> 3) & 7) as u8;
+            let register = (opcode & 7) as usize;
+            let valid = mode == 0 || matches!(mode, 2..=6) || (mode == 7 && register <= 1);
+            if !valid {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let source = self.read_ea(bus, mode, register, 1)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })? as u8;
+            let extend = (self.registers.status & FLAG_X != 0) as u8;
+            let low = 0i16 - (source & 0x0F) as i16 - extend as i16;
+            let mut high = 0i16 - (source >> 4) as i16;
+            if low < 0 { high -= 1; }
+            let borrow = high < 0;
+            let adjusted_low = if low < 0 { low - 6 } else { low };
+            let adjusted_high = if borrow { high - 6 } else { high };
+            let result = (((adjusted_high as u8) << 4) | (adjusted_low as u8 & 0x0F)) as u8;
+            self.write_ea(bus, mode, register, 1, result as u32)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            let old_zero = self.registers.status & FLAG_Z != 0;
+            let mut flags = self.registers.status & !(FLAG_N | FLAG_Z | FLAG_V | FLAG_C | FLAG_X);
+            if result & 0x80 != 0 { flags |= FLAG_N; }
+            if result == 0 && old_zero { flags |= FLAG_Z; }
+            if borrow { flags |= FLAG_C | FLAG_X; }
+            self.registers.status = flags;
+            if mode == 0 { 6 } else { 8 }
         } else if opcode & 0xFB80 == 0x4880 {
             // MOVEM: transfer a register mask to or from memory.
             let memory_to_registers = opcode & 0x0400 != 0;
@@ -752,6 +802,20 @@ impl M68000 {
                 }
                 _ => unreachable!(),
             }
+        } else if opcode & 0xFFC0 == 0x4AC0 {
+            // TAS: test the original byte, then set its high bit.
+            let mode = ((opcode >> 3) & 7) as u8;
+            let register = (opcode & 7) as usize;
+            let valid = mode == 0 || matches!(mode, 2..=6) || (mode == 7 && register <= 1);
+            if !valid {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let value = self.read_ea(bus, mode, register, 1)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            self.set_nz(value, 1);
+            self.write_ea(bus, mode, register, 1, value | 0x80)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            if mode == 0 { 4 } else { 10 }
         } else if opcode & 0xFF00 == 0x4200
             || opcode & 0xFF00 == 0x4A00
             || opcode & 0xFF00 == 0x4400
@@ -1316,6 +1380,63 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0], 0xABCD_0000);
         assert_eq!(cpu.registers.pc, 0x204);
+    }
+
+
+    #[test]
+    fn swap_and_extend_update_registers_and_flags() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4840); // SWAP D0
+        bus.put16(0x202, 0x4881); // EXT.W D1
+        bus.put16(0x204, 0x48C2); // EXT.L D2
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x1234_ABCD;
+        cpu.registers.data[1] = 0xAAAA_0080;
+        cpu.registers.data[2] = 0x0000_8001;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0xABCD_1234);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[1], 0xAAAA_FF80);
+        assert_ne!(cpu.registers.status & FLAG_N, 0);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[2], 0xFFFF_8001);
+    }
+
+    #[test]
+    fn tas_sets_high_bit_and_tests_original_value() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4AD0); // TAS (A0)
+        bus.write8(0x3000, 0x01);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x3000;
+        cpu.registers.status |= FLAG_X;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(bus.read8(0x3000), 0x81);
+        assert_eq!(cpu.registers.status & (FLAG_N | FLAG_Z), 0);
+        assert_ne!(cpu.registers.status & FLAG_X, 0);
+    }
+
+    #[test]
+    fn nbcd_performs_decimal_negation_and_sticky_zero() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4800); // NBCD D0
+        bus.put16(0x202, 0x4801); // NBCD D1
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x12;
+        cpu.registers.data[1] = 0;
+        cpu.registers.status |= FLAG_Z;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFF, 0x88);
+        assert_ne!(cpu.registers.status & (FLAG_C | FLAG_X), 0);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[1] & 0xFF, 0);
+        assert_eq!(cpu.registers.status & FLAG_Z, 0);
     }
 
     #[test]
