@@ -1849,7 +1849,7 @@ mod tests {
         assert_eq!(cpu.registers.data[0] & 0xFF, 9);
     }
 
-    #[test]\n    #[test]
+    #[test]
     fn cmpm_compares_postincrement_memory_operands_and_preserves_extend() {
         let mut bus = TestBus::new();
         bus.put16(0x200, 0xB149); // CMPM.B (A1)+,(A0)+
