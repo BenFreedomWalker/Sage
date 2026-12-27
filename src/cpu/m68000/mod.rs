@@ -188,7 +188,8 @@ impl M68000 {
                 match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
             }
             6 => {
-                let a = self.indexed_address(bus, self.registers.address[reg]);
+                let base = self.registers.address[reg];
+                let a = self.indexed_address(bus, base);
                 match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
             }
             7 => match reg {
@@ -294,7 +295,7 @@ impl M68000 {
             let dm = ((opcode >> 6) & 7) as u8;
             let dr = ((opcode >> 9) & 7) as usize;
             let source_valid = match sm { 0 => true, 1 => size != 1, 2..=6 => true, 7 => matches!(sr, 0 | 1 | 2 | 3 | 4), _ => false };
-            let dest_valid = match dm { 0 | 2 | 3 | 4 | 5 => true, 1 => size != 1, 7 => dr <= 1, _ => false };
+            let dest_valid = match dm { 0 | 2 | 3 | 4 | 5 | 6 => true, 1 => size != 1, 7 => dr <= 1, _ => false };
             if !source_valid || !dest_valid {
                 return Err(CpuFault::IllegalInstruction { opcode, address });
             }
