@@ -570,6 +570,96 @@ impl M68000 {
                     (self.registers.data[data_reg] & !mask) | (value & mask);
             }
             if memory_form { 8 } else { 6 + count * 2 }
+        } else if opcode & 0xFB80 == 0x4880 {
+            // MOVEM: transfer a register mask to or from memory.
+            let memory_to_registers = opcode & 0x0400 != 0;
+            let size = if opcode & 0x0040 != 0 { 4u32 } else { 2u32 };
+            let mode = ((opcode >> 3) & 7) as u8;
+            let ea_reg = (opcode & 7) as usize;
+            let valid = if memory_to_registers {
+                matches!(mode, 2 | 3 | 5 | 6) || (mode == 7 && ea_reg <= 3)
+            } else {
+                matches!(mode, 2 | 4 | 5 | 6) || (mode == 7 && ea_reg <= 1)
+            };
+            if !valid {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let register_mask = self.fetch16(bus);
+            let predecrement = !memory_to_registers && mode == 4;
+            let postincrement = memory_to_registers && mode == 3;
+            let mut effective_address = match mode {
+                2 | 3 | 4 => self.registers.address[ea_reg],
+                5 => {
+                    let displacement = self.fetch16(bus) as i16 as i32 as u32;
+                    self.registers.address[ea_reg].wrapping_add(displacement)
+                }
+                6 => {
+                    let base = self.registers.address[ea_reg];
+                    self.indexed_address(bus, base)
+                }
+                7 => match ea_reg {
+                    0 => self.fetch16(bus) as i16 as i32 as u32,
+                    1 => self.fetch32(bus),
+                    2 if memory_to_registers => {
+                        let base = self.registers.pc;
+                        let displacement = self.fetch16(bus) as i16 as i32 as u32;
+                        base.wrapping_add(displacement)
+                    }
+                    3 if memory_to_registers => {
+                        let base = self.registers.pc;
+                        self.indexed_address(bus, base)
+                    }
+                    _ => return Err(CpuFault::IllegalInstruction { opcode, address }),
+                },
+                _ => return Err(CpuFault::IllegalInstruction { opcode, address }),
+            };
+
+            let mut transfers = 0u8;
+            if memory_to_registers {
+                for register in 0..16 {
+                    if register_mask & (1 << register) == 0 { continue; }
+                    let value = if size == 2 {
+                        bus.read16(effective_address) as i16 as i32 as u32
+                    } else {
+                        bus.read32(effective_address)
+                    };
+                    if register < 8 {
+                        self.registers.data[register] = value;
+                    } else {
+                        self.registers.address[register - 8] = value;
+                    }
+                    effective_address = effective_address.wrapping_add(size);
+                    transfers = transfers.saturating_add(1);
+                }
+                if postincrement {
+                    self.registers.address[ea_reg] = effective_address;
+                }
+            } else {
+                let snapshot = self.registers;
+                for bit in 0..16 {
+                    let register = if predecrement { 15 - bit } else { bit };
+                    if register_mask & (1 << bit) == 0 { continue; }
+                    let value = if register < 8 {
+                        snapshot.data[register]
+                    } else {
+                        snapshot.address[register - 8]
+                    };
+                    if predecrement {
+                        effective_address = effective_address.wrapping_sub(size);
+                        self.registers.address[ea_reg] = effective_address;
+                    }
+                    if size == 2 {
+                        bus.write16(effective_address, value as u16);
+                    } else {
+                        bus.write32(effective_address, value);
+                    }
+                    if !predecrement {
+                        effective_address = effective_address.wrapping_add(size);
+                    }
+                    transfers = transfers.saturating_add(1);
+                }
+            }
+            8u8.saturating_add(transfers.saturating_mul(if size == 4 { 8 } else { 4 }))
         } else if opcode & 0xFFF8 == 0x4E50 {
             // LINK An,#displacement
             let register = (opcode & 7) as usize;
@@ -1109,6 +1199,51 @@ mod tests {
         assert_eq!(cpu.registers.address[7], 0x8000);
     }
 
+
+
+    #[test]
+    fn movem_registers_to_memory_and_back() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x48E0); // MOVEM.L D0-D1/A0,-(A0)
+        bus.put16(0x202, 0xC080);
+        bus.put16(0x204, 0x4CD8); // MOVEM.L (A0)+,D0-D1/A0
+        bus.put16(0x206, 0xC080);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x1111_2222;
+        cpu.registers.data[1] = 0x3333_4444;
+        cpu.registers.address[0] = 0x5000;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[0], 0x4FF4);
+        assert_eq!(bus.read32(0x4FF4), 0x5000);
+        assert_eq!(bus.read32(0x4FF8), 0x3333_4444);
+        assert_eq!(bus.read32(0x4FFC), 0x1111_2222);
+
+        cpu.registers.data[0] = 0;
+        cpu.registers.data[1] = 0;
+        cpu.registers.address[0] = 0x4FF4;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x5000);
+        assert_eq!(cpu.registers.data[1], 0x3333_4444);
+        assert_eq!(cpu.registers.address[0], 0x5000);
+    }
+
+    #[test]
+    fn movem_word_load_sign_extends_register_values() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4C90); // MOVEM.W (A0),D0-D1
+        bus.put16(0x202, 0x0003);
+        bus.put16(0x3000, 0x8001);
+        bus.put16(0x3002, 0x7FFF);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x3000;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0xFFFF_8001);
+        assert_eq!(cpu.registers.data[1], 0x0000_7FFF);
+    }
 
     #[test]
     fn link_and_unlink_manage_a_stack_frame() {
