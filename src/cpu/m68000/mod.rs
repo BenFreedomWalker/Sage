@@ -257,7 +257,7 @@ impl M68000 {
             let sr = (opcode & 7) as usize;
             let dm = ((opcode >> 6) & 7) as u8;
             let dr = ((opcode >> 9) & 7) as usize;
-            let source_valid = sm != 7 || sr <= 4;
+            let source_valid = match sm { 0 => true, 1 => size != 1, 2..=5 => true, 7 => matches!(sr, 0 | 1 | 4), _ => false };
             let dest_valid = match dm { 0 | 2 | 3 | 4 | 5 => true, 1 => size != 1, 7 => dr <= 1, _ => false };
             if !source_valid || !dest_valid {
                 return Err(CpuFault::IllegalInstruction { opcode, address });
@@ -391,6 +391,49 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.pc, 0x202);
         assert_eq!(cpu.registers.address[7], 0x8000);
+    }
+
+
+    #[test]
+    fn move_long_register_to_address_indirect_memory() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x2080); // MOVE.L D0,(A0)
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x1234_ABCD;
+        cpu.registers.address[0] = 0x3000;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(bus.read32(0x3000), 0x1234_ABCD);
+        assert_eq!(cpu.registers.pc, 0x202);
+    }
+
+    #[test]
+    fn move_word_immediate_to_data_register_preserves_upper_word() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x303C); // MOVE.W #$BEEF,D0
+        bus.put16(0x202, 0xBEEF);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x1234_5678;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x1234_BEEF);
+        assert_ne!(cpu.registers.status & FLAG_N, 0);
+    }
+
+    #[test]
+    fn movea_word_sign_extends_without_changing_condition_codes() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x3240); // MOVEA.W D0,A1
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x0000_8001;
+        cpu.registers.status |= FLAG_Z;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[1], 0xFFFF_8001);
+        assert_ne!(cpu.registers.status & FLAG_Z, 0);
     }
 
     #[test]
