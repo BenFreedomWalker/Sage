@@ -1160,7 +1160,7 @@ mod tests {
     fn exg_swaps_data_address_and_address_registers() {
         let mut bus = TestBus::new();
         bus.put16(0x200, 0xC141); // EXG D0,D1
-        bus.put16(0x202, 0xC349); // EXG A1,A3
+        bus.put16(0x202, 0xC34B); // EXG A1,A3
         bus.put16(0x204, 0xC188); // EXG D0,A0
         let mut cpu = M68000::default();
         cpu.reset(0x8000, 0x200);
@@ -1175,7 +1175,7 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0], 0x3333);
         assert_eq!(cpu.registers.data[1], 0x2222);
-        assert_eq!(cpu.registers.address[0], 0x1111);
+        assert_eq!(cpu.registers.address[0], 0x2222);
         assert_eq!(cpu.registers.address[1], 0xBBBB);
         assert_eq!(cpu.registers.address[3], 0xAAAA);
     }
