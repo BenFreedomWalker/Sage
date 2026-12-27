@@ -161,6 +161,35 @@ impl M68000 {
             .wrapping_add(index)
     }
 
+    fn control_address<B: Bus>(&mut self, bus: &mut B, mode: u8, reg: usize) -> Result<u32, ()> {
+        match mode {
+            2 => Ok(self.registers.address[reg]),
+            5 => {
+                let displacement = self.fetch16(bus) as i16 as i32 as u32;
+                Ok(self.registers.address[reg].wrapping_add(displacement))
+            }
+            6 => {
+                let base = self.registers.address[reg];
+                Ok(self.indexed_address(bus, base))
+            }
+            7 => match reg {
+                0 => Ok(self.fetch16(bus) as i16 as i32 as u32),
+                1 => Ok(self.fetch32(bus)),
+                2 => {
+                    let base = self.registers.pc;
+                    let displacement = self.fetch16(bus) as i16 as i32 as u32;
+                    Ok(base.wrapping_add(displacement))
+                }
+                3 => {
+                    let base = self.registers.pc;
+                    Ok(self.indexed_address(bus, base))
+                }
+                _ => Err(()),
+            },
+            _ => Err(()),
+        }
+    }
+
     fn read_ea<B: Bus>(&mut self, bus: &mut B, mode: u8, reg: usize, size: u8)
         -> Result<u32, ()>
     {
@@ -521,6 +550,40 @@ impl M68000 {
                     (self.registers.data[data_reg] & !mask) | (value & mask);
             }
             if memory_form { 8 } else { 6 + count * 2 }
+        } else if opcode & 0xF1C0 == 0x41C0 {
+            // LEA <control EA>,An
+            let mode = ((opcode >> 3) & 7) as u8;
+            let reg = (opcode & 7) as usize;
+            let destination = ((opcode >> 9) & 7) as usize;
+            let value = self.control_address(bus, mode, reg)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            self.registers.address[destination] = value;
+            4
+        } else if opcode & 0xFFC0 == 0x4840
+            || opcode & 0xFFC0 == 0x4E80
+            || opcode & 0xFFC0 == 0x4EC0
+        {
+            // PEA, JSR, JMP use control addressing modes only.
+            let mode = ((opcode >> 3) & 7) as u8;
+            let reg = (opcode & 7) as usize;
+            let target = self.control_address(bus, mode, reg)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            match opcode & 0xFFC0 {
+                0x4840 => {
+                    self.push32(bus, target);
+                    12
+                }
+                0x4E80 => {
+                    self.push32(bus, self.registers.pc);
+                    self.registers.pc = target;
+                    16
+                }
+                0x4EC0 => {
+                    self.registers.pc = target;
+                    8
+                }
+                _ => unreachable!(),
+            }
         } else if opcode & 0xFF00 == 0x4200
             || opcode & 0xFF00 == 0x4A00
             || opcode & 0xFF00 == 0x4400
@@ -946,6 +1009,57 @@ mod tests {
         cpu.registers.address[0] = 0x3000;
         cpu.step(&mut bus).unwrap();
         assert_eq!(bus.read16(0x3000), 0x8002);
+    }
+
+    #[test]
+    fn lea_loads_control_effective_address() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x41E8); // LEA 8(A0),A0
+        bus.put16(0x202, 8);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x3000;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[0], 0x3008);
+    }
+
+    #[test]
+    fn pea_pushes_effective_address() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4850); // PEA (A0)
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x1234_5678;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[7], 0x7FFC);
+        assert_eq!(bus.read32(0x7FFC), 0x1234_5678);
+    }
+
+    #[test]
+    fn jsr_pushes_return_address_and_jumps_then_rts_returns() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4E90); // JSR (A0)
+        bus.put16(0x3000, 0x4E75); // RTS
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x3000;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.pc, 0x3000);
+        assert_eq!(bus.read32(0x7FFC), 0x202);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.pc, 0x202);
+    }
+
+    #[test]
+    fn jmp_changes_program_counter_without_stack_write() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4ED0); // JMP (A0)
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x4560;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.pc, 0x4560);
+        assert_eq!(cpu.registers.address[7], 0x8000);
     }
 
     #[test]
