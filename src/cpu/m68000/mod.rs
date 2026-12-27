@@ -328,6 +328,60 @@ impl M68000 {
                 .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
             if dm != 1 { self.set_nz(value, size); }
             4
+        } else if opcode & 0xF000 == 0x0000
+            && matches!((opcode >> 8) & 0x0F, 0x0 | 0x2 | 0x4 | 0x6 | 0xA | 0xC)
+        {
+            // Immediate arithmetic and logical operations.
+            let operation = ((opcode >> 8) & 0x0F) as u8;
+            let size = match (opcode >> 6) & 3 {
+                0 => 1,
+                1 => 2,
+                2 => 4,
+                _ => return Err(CpuFault::IllegalInstruction { opcode, address }),
+            };
+            let mode = ((opcode >> 3) & 7) as u8;
+            let reg = (opcode & 7) as usize;
+            let valid_ea = match mode {
+                0 | 2..=6 => true,
+                7 => reg <= 1,
+                _ => false,
+            };
+            if !valid_ea {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let immediate = match size {
+                1 => (self.fetch16(bus) & 0xFF) as u32,
+                2 => self.fetch16(bus) as u32,
+                _ => self.fetch32(bus),
+            };
+            let destination = self.read_ea(bus, mode, reg, size)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            let mask = Self::size_mask(size);
+            let result = match operation {
+                0x0 => destination | immediate,
+                0x2 => destination & immediate,
+                0x4 | 0xC => destination.wrapping_sub(immediate),
+                0x6 => destination.wrapping_add(immediate),
+                0xA => destination ^ immediate,
+                _ => unreachable!(),
+            } & mask;
+            if operation == 0x4 || operation == 0x6 || operation == 0xC {
+                self.arithmetic_flags(
+                    destination,
+                    immediate,
+                    result,
+                    size,
+                    operation == 0x4 || operation == 0xC,
+                    operation != 0xC,
+                );
+            } else {
+                self.set_nz(result, size);
+            }
+            if operation != 0xC {
+                self.write_ea(bus, mode, reg, size, result)
+                    .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            }
+            if mode == 0 { 8 } else { 12 }
         } else if matches!(opcode >> 12, 0x8 | 0x9 | 0xB | 0xC | 0xD) {
             let family = (opcode >> 12) as u8;
             let data_reg = ((opcode >> 9) & 7) as usize;
@@ -628,6 +682,60 @@ mod tests {
         assert_ne!(cpu.registers.status & FLAG_Z, 0);
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0], 0x0F);
+    }
+
+
+    #[test]
+    fn immediate_add_and_subtract_update_data_register() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x0600); // ADDI.B #$01,D0
+        bus.put16(0x202, 0x0001);
+        bus.put16(0x204, 0x0400); // SUBI.B #$02,D0
+        bus.put16(0x206, 0x0002);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x1234_567F;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x1234_5680);
+        assert_ne!(cpu.registers.status & FLAG_V, 0);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x1234_567E);
+    }
+
+    #[test]
+    fn immediate_compare_does_not_write_destination() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x0C40); // CMPI.W #$0005,D0
+        bus.put16(0x202, 0x0005);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 5;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 5);
+        assert_ne!(cpu.registers.status & FLAG_Z, 0);
+    }
+
+    #[test]
+    fn immediate_and_or_xor_work_on_data_register() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x0240); // ANDI.W #$00F0,D0
+        bus.put16(0x202, 0x00F0);
+        bus.put16(0x204, 0x0040); // ORI.B #$0F,D0
+        bus.put16(0x206, 0x000F);
+        bus.put16(0x208, 0x0A40); // EORI.W #$00FF,D0
+        bus.put16(0x20A, 0x00FF);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x1234_ABCD;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x1234_00C0);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x1234_00CF);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x1234_0030);
     }
 
     #[test]
