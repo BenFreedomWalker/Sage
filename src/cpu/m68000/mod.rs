@@ -413,6 +413,37 @@ impl M68000 {
                     .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
             }
             if mode == 0 { 8 } else { 12 }
+        } else if opcode & 0xF0F8 == 0x50C8 {
+            // DBcc Dn, displacement: decrement low word only when condition is false.
+            let condition = ((opcode >> 8) & 0x0F) as u8;
+            let register = (opcode & 7) as usize;
+            let displacement = self.fetch16(bus) as i16 as i32;
+            if self.condition_true(condition) {
+                12
+            } else {
+                let counter = (self.registers.data[register] as u16).wrapping_sub(1);
+                self.registers.data[register] =
+                    (self.registers.data[register] & 0xFFFF_0000) | counter as u32;
+                if counter != 0xFFFF {
+                    self.registers.pc = self.registers.pc.wrapping_add(displacement as u32);
+                    10
+                } else {
+                    14
+                }
+            }
+        } else if opcode & 0xF0C0 == 0x50C0 {
+            // Scc: store FF when the selected condition is true, otherwise 00.
+            let condition = ((opcode >> 8) & 0x0F) as u8;
+            let mode = ((opcode >> 3) & 7) as u8;
+            let register = (opcode & 7) as usize;
+            let valid = mode == 0 || matches!(mode, 2..=6) || (mode == 7 && register <= 1);
+            if !valid {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let value = if self.condition_true(condition) { 0xFF } else { 0 };
+            self.write_ea(bus, mode, register, 1, value)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            if mode == 0 { 4 } else { 8 }
         } else if opcode & 0xF1F8 == 0xC140
             || opcode & 0xF1F8 == 0xC148
             || opcode & 0xF1F8 == 0xC188
@@ -1243,6 +1274,47 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0], 0xFFFF_8001);
         assert_eq!(cpu.registers.data[1], 0x0000_7FFF);
+    }
+
+
+    #[test]
+    fn scc_writes_condition_result_without_changing_flags() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x56C0); // SNE D0
+        bus.put16(0x202, 0x57D0); // SEQ (A0)
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x1234_5678;
+        cpu.registers.address[0] = 0x3000;
+        cpu.registers.status |= FLAG_Z;
+        let old_flags = cpu.registers.status;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x1234_5600);
+        assert_eq!(cpu.registers.status, old_flags);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(bus.read8(0x3000), 0xFF);
+        assert_eq!(cpu.registers.status, old_flags);
+    }
+
+    #[test]
+    fn dbcc_decrements_and_branches_until_counter_expires() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x56C8); // DBNE D0,+4
+        bus.put16(0x202, 0x0004);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0xABCD_0001;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0xABCD_0000);
+        assert_eq!(cpu.registers.pc, 0x208);
+
+        cpu.registers.pc = 0x200;
+        cpu.registers.status |= FLAG_Z;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0xABCD_0000);
+        assert_eq!(cpu.registers.pc, 0x204);
     }
 
     #[test]
