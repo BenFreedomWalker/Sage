@@ -144,6 +144,23 @@ impl M68000 {
         (high << 16) | low
     }
 
+    fn indexed_address<B: Bus>(&mut self, bus: &mut B, base: u32) -> u32 {
+        let extension = self.fetch16(bus);
+        let index_reg = ((extension >> 12) & 7) as usize;
+        let index = if extension & 0x8000 != 0 {
+            self.registers.address[index_reg]
+        } else {
+            self.registers.data[index_reg]
+        };
+        let index = if extension & 0x0800 != 0 {
+            index
+        } else {
+            (index as u16 as i16 as i32) as u32
+        };
+        base.wrapping_add(extension as u8 as i8 as i32 as u32)
+            .wrapping_add(index)
+    }
+
     fn read_ea<B: Bus>(&mut self, bus: &mut B, mode: u8, reg: usize, size: u8)
         -> Result<u32, ()>
     {
@@ -170,6 +187,10 @@ impl M68000 {
                 let a = self.registers.address[reg].wrapping_add(d);
                 match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
             }
+            6 => {
+                let a = self.indexed_address(bus, self.registers.address[reg]);
+                match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
+            }
             7 => match reg {
                 0 => {
                     let a = self.fetch16(bus) as i16 as i32 as u32;
@@ -177,6 +198,17 @@ impl M68000 {
                 }
                 1 => {
                     let a = self.fetch32(bus);
+                    match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
+                }
+                2 => {
+                    let base = self.registers.pc;
+                    let displacement = self.fetch16(bus) as i16 as i32 as u32;
+                    let a = base.wrapping_add(displacement);
+                    match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
+                }
+                3 => {
+                    let base = self.registers.pc;
+                    let a = self.indexed_address(bus, base);
                     match size { 1 => bus.read8(a) as u32, 2 => bus.read16(a) as u32, _ => bus.read32(a) }
                 }
                 4 => match size { 1 => (self.fetch16(bus) & 0xFF) as u32, 2 => self.fetch16(bus) as u32, _ => self.fetch32(bus) },
@@ -209,6 +241,10 @@ impl M68000 {
             5 => {
                 let d = self.fetch16(bus) as i16 as i32 as u32;
                 let a = self.registers.address[reg].wrapping_add(d);
+                match size { 1 => bus.write8(a, value as u8), 2 => bus.write16(a, value as u16), _ => bus.write32(a, value) }
+            }
+            6 => {
+                let a = self.indexed_address(bus, self.registers.address[reg]);
                 match size { 1 => bus.write8(a, value as u8), 2 => bus.write16(a, value as u16), _ => bus.write32(a, value) }
             }
             7 => match reg {
@@ -257,7 +293,7 @@ impl M68000 {
             let sr = (opcode & 7) as usize;
             let dm = ((opcode >> 6) & 7) as u8;
             let dr = ((opcode >> 9) & 7) as usize;
-            let source_valid = match sm { 0 => true, 1 => size != 1, 2..=5 => true, 7 => matches!(sr, 0 | 1 | 4), _ => false };
+            let source_valid = match sm { 0 => true, 1 => size != 1, 2..=6 => true, 7 => matches!(sr, 0 | 1 | 2 | 3 | 4), _ => false };
             let dest_valid = match dm { 0 | 2 | 3 | 4 | 5 => true, 1 => size != 1, 7 => dr <= 1, _ => false };
             if !source_valid || !dest_valid {
                 return Err(CpuFault::IllegalInstruction { opcode, address });
