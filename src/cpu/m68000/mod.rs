@@ -1305,6 +1305,7 @@ mod tests {
         let mut cpu = M68000::default();
         cpu.reset(0x8000, 0x200);
         cpu.registers.data[0] = 0xABCD_0001;
+        cpu.registers.status |= FLAG_Z;
 
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0], 0xABCD_0000);
