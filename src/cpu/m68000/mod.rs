@@ -435,6 +435,48 @@ impl M68000 {
                 }
             }
             if ea_mode == 0 { 4 } else { 8 }
+        } else if opcode & 0xFF00 == 0x4200
+            || opcode & 0xFF00 == 0x4A00
+            || opcode & 0xFF00 == 0x4400
+            || opcode & 0xFF00 == 0x4600
+        {
+            // CLR, TST, NEG, NOT.
+            let operation = (opcode >> 8) as u8;
+            let size = match (opcode >> 6) & 3 {
+                0 => 1, 1 => 2, 2 => 4,
+                _ => return Err(CpuFault::IllegalInstruction { opcode, address }),
+            };
+            let mode = ((opcode >> 3) & 7) as u8;
+            let reg = (opcode & 7) as usize;
+            let valid = match mode {
+                0 => true,
+                2..=6 => true,
+                7 => reg <= 1,
+                _ => false,
+            };
+            if !valid {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let old = self.read_ea(bus, mode, reg, size)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            let mask = Self::size_mask(size);
+            let result = match operation {
+                0x42 => 0,
+                0x44 => 0u32.wrapping_sub(old) & mask,
+                0x46 => !old & mask,
+                0x4A => old,
+                _ => unreachable!(),
+            };
+            if operation == 0x44 {
+                self.arithmetic_flags(0, old, result, size, true, true);
+            } else {
+                self.set_nz(result, size);
+            }
+            if operation != 0x4A {
+                self.write_ea(bus, mode, reg, size, result)
+                    .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            }
+            if mode == 0 { 4 } else { 8 }
         } else if opcode == 0x4E71 {
             4 // NOP
         } else if opcode & 0xF100 == 0x7000 {
@@ -736,6 +778,46 @@ mod tests {
         assert_eq!(cpu.registers.data[0], 0x1234_00CF);
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0], 0x1234_0030);
+    }
+
+
+    #[test]
+    fn clr_clears_operand_and_sets_zero() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4240); // CLR.W D0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x1234_ABCD;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x1234_0000);
+        assert_ne!(cpu.registers.status & FLAG_Z, 0);
+    }
+
+    #[test]
+    fn neg_and_not_modify_register_operand() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4440); // NEG.W D0
+        bus.put16(0x202, 0x4640); // NOT.W D0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 1;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFFFF, 0xFFFF);
+        assert_ne!(cpu.registers.status & FLAG_N, 0);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFFFF, 0);
+    }
+
+    #[test]
+    fn tst_updates_flags_without_writing_operand() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4A80); // TST.L D0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x8000_0000;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x8000_0000);
+        assert_ne!(cpu.registers.status & FLAG_N, 0);
     }
 
     #[test]
