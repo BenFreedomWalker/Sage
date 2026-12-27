@@ -40,6 +40,7 @@ pub trait Bus {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum CpuFault {
     IllegalInstruction { opcode: u16, address: u32 },
+    DivisionByZero { opcode: u16, address: u32 },
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -444,6 +445,67 @@ impl M68000 {
             self.write_ea(bus, mode, register, 1, value)
                 .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
             if mode == 0 { 4 } else { 8 }
+        } else if opcode & 0xF1C0 == 0xC0C0 || opcode & 0xF1C0 == 0xC1C0 {
+            // MULU.W / MULS.W.
+            let signed = opcode & 0x0100 != 0;
+            let destination = ((opcode >> 9) & 7) as usize;
+            let mode = ((opcode >> 3) & 7) as u8;
+            let register = (opcode & 7) as usize;
+            let valid = mode == 0 || matches!(mode, 2..=6) || (mode == 7 && register <= 4);
+            if !valid { return Err(CpuFault::IllegalInstruction { opcode, address }); }
+            let source = self.read_ea(bus, mode, register, 2)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })? as u16;
+            let product = if signed {
+                (self.registers.data[destination] as u16 as i16 as i32)
+                    .wrapping_mul(source as i16 as i32) as u32
+            } else {
+                (self.registers.data[destination] as u16 as u32) * source as u32
+            };
+            self.registers.data[destination] = product;
+            self.set_nz_long(product);
+            70
+        } else if opcode & 0xF1C0 == 0x80C0 || opcode & 0xF1C0 == 0x81C0 {
+            // DIVU.W / DIVS.W.
+            let signed = opcode & 0x0100 != 0;
+            let destination = ((opcode >> 9) & 7) as usize;
+            let mode = ((opcode >> 3) & 7) as u8;
+            let register = (opcode & 7) as usize;
+            let valid = mode == 0 || matches!(mode, 2..=6) || (mode == 7 && register <= 4);
+            if !valid { return Err(CpuFault::IllegalInstruction { opcode, address }); }
+            let divisor = self.read_ea(bus, mode, register, 2)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })? as u16;
+            if divisor == 0 { return Err(CpuFault::DivisionByZero { opcode, address }); }
+            let dividend = self.registers.data[destination];
+            let mut overflow = false;
+            let packed = if signed {
+                let quotient = (dividend as i32 as i64) / (divisor as i16 as i64);
+                let remainder = (dividend as i32 as i64) % (divisor as i16 as i64);
+                if quotient < i16::MIN as i64 || quotient > i16::MAX as i64 {
+                    overflow = true;
+                    dividend
+                } else {
+                    ((remainder as i16 as u16 as u32) << 16) | quotient as i16 as u16 as u32
+                }
+            } else {
+                let quotient = dividend as u64 / divisor as u64;
+                let remainder = dividend as u64 % divisor as u64;
+                if quotient > u16::MAX as u64 {
+                    overflow = true;
+                    dividend
+                } else {
+                    ((remainder as u32) << 16) | quotient as u32
+                }
+            };
+            self.registers.status &= !(FLAG_N | FLAG_V | FLAG_C);
+            if overflow {
+                self.registers.status |= FLAG_V;
+            } else {
+                self.registers.data[destination] = packed;
+                self.registers.status &= !FLAG_Z;
+                if packed as u16 == 0 { self.registers.status |= FLAG_Z; }
+                if packed & 0x8000 != 0 { self.registers.status |= FLAG_N; }
+            }
+            140
         } else if opcode & 0xF1F8 == 0xC140
             || opcode & 0xF1F8 == 0xC148
             || opcode & 0xF1F8 == 0xC188
@@ -1510,6 +1572,47 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn multiply_unsigned_and_signed_word_operands() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xC2C1); // MULU.W D1,D1
+        bus.put16(0x202, 0xC5C2); // MULS.W D2,D2
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[1] = 7;
+        cpu.registers.data[2] = 0xFFFF_FFFE;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[1], 49);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[2], 4);
+    }
+
+    #[test]
+    fn divide_unsigned_and_signed_pack_remainder_and_quotient() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x80C1); // DIVU.W D1,D0
+        bus.put16(0x202, 0x81C2); // DIVS.W D2,D0
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 100;
+        cpu.registers.data[1] = 9;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x0001_000B);
+        cpu.registers.data[0] = (-100i32) as u32;
+        cpu.registers.data[2] = 9;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0xFFFF_FFF5);
+    }
+
+    #[test]
+    fn divide_by_zero_reports_a_distinct_cpu_fault() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x80C1);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        assert_eq!(cpu.step(&mut bus), Err(CpuFault::DivisionByZero { opcode: 0x80C1, address: 0x200 }));
+    }
+
     fn unknown_opcode_reports_its_address() {
         let mut bus = TestBus::new();
         bus.put16(0x200, 0xFFFF);
