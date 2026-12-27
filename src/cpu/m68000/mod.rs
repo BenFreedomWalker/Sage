@@ -267,6 +267,28 @@ impl M68000 {
         Ok(())
     }
 
+    fn arithmetic_flags(&mut self, lhs: u32, rhs: u32, result: u32, size: u8, subtract: bool, affect_extend: bool) {
+        let mask = Self::size_mask(size);
+        let sign = 1u32 << (size * 8 - 1);
+        let lhs = lhs & mask;
+        let rhs = rhs & mask;
+        let result = result & mask;
+        let mut flags = 0;
+        if result == 0 { flags |= FLAG_Z; }
+        if result & sign != 0 { flags |= FLAG_N; }
+        if subtract {
+            if rhs > lhs { flags |= FLAG_C; }
+            if ((lhs ^ rhs) & (lhs ^ result) & sign) != 0 { flags |= FLAG_V; }
+        } else {
+            if (lhs as u64 + rhs as u64) > mask as u64 { flags |= FLAG_C; }
+            if (!(lhs ^ rhs) & (lhs ^ result) & sign) != 0 { flags |= FLAG_V; }
+        }
+        let old_x = self.registers.status & FLAG_X;
+        self.registers.status = (self.registers.status & !(FLAG_N | FLAG_Z | FLAG_V | FLAG_C | FLAG_X)) | flags;
+        if !affect_extend { self.registers.status |= old_x; }
+        else if flags & FLAG_C != 0 { self.registers.status |= FLAG_X; }
+    }
+
     fn set_nz_long(&mut self, value: u32) {
         self.registers.status &= !(FLAG_N | FLAG_Z | FLAG_V | FLAG_C);
         if value == 0 {
@@ -306,6 +328,59 @@ impl M68000 {
                 .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
             if dm != 1 { self.set_nz(value, size); }
             4
+        } else if matches!(opcode >> 12, 0x8 | 0x9 | 0xB | 0xC | 0xD) {
+            let family = (opcode >> 12) as u8;
+            let data_reg = ((opcode >> 9) & 7) as usize;
+            let opmode = ((opcode >> 6) & 7) as u8;
+            let ea_mode = ((opcode >> 3) & 7) as u8;
+            let ea_reg = (opcode & 7) as usize;
+            let compare = family == 0xB;
+            let reverse = opmode >= 4;
+            let size = match opmode & 3 {
+                0 => 1, 1 => 2, 2 => 4,
+                _ => return Err(CpuFault::IllegalInstruction { opcode, address }),
+            };
+            let valid_ea = match ea_mode {
+                0 => true, 1 => size != 1 && !compare,
+                2..=6 => true, 7 => ea_reg <= 1, _ => false,
+            };
+            if !valid_ea || (reverse && compare) {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let mask = Self::size_mask(size);
+            let (lhs, rhs) = if reverse {
+                let lhs = self.read_ea(bus, ea_mode, ea_reg, size)
+                    .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+                (lhs, self.registers.data[data_reg] & mask)
+            } else {
+                let rhs = self.read_ea(bus, ea_mode, ea_reg, size)
+                    .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+                (self.registers.data[data_reg] & mask, rhs)
+            };
+            let subtract = family == 0x9 || compare;
+            let result = match family {
+                0x8 => lhs | rhs,
+                0x9 | 0xB => lhs.wrapping_sub(rhs),
+                0xC => lhs & rhs,
+                0xD => lhs.wrapping_add(rhs),
+                _ => unreachable!(),
+            } & mask;
+            if compare {
+                self.arithmetic_flags(lhs, rhs, result, size, true, false);
+            } else {
+                if reverse {
+                    self.write_ea(bus, ea_mode, ea_reg, size, result)
+                        .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+                } else {
+                    self.registers.data[data_reg] = (self.registers.data[data_reg] & !mask) | result;
+                }
+                if family == 0x9 || family == 0xD {
+                    self.arithmetic_flags(lhs, rhs, result, size, subtract, true);
+                } else {
+                    self.set_nz(result, size);
+                }
+            }
+            if ea_mode == 0 { 4 } else { 8 }
         } else if opcode == 0x4E71 {
             4 // NOP
         } else if opcode & 0xF100 == 0x7000 {
@@ -503,6 +578,56 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0] & 0xFFFF, 0xBEEF);
         assert_eq!(cpu.registers.pc, 0x204);
+    }
+
+
+    #[test]
+    fn add_and_subtract_data_registers_update_flags() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xD280);
+        bus.put16(0x202, 0x9280);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 1;
+        cpu.registers.data[1] = 0x7FFF_FFFF;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[1], 0x8000_0000);
+        assert_ne!(cpu.registers.status & FLAG_N, 0);
+        assert_ne!(cpu.registers.status & FLAG_V, 0);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[1], 0x7FFF_FFFF);
+    }
+
+    #[test]
+    fn cmp_preserves_destination_and_extend_flag() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xB081);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 3;
+        cpu.registers.data[1] = 5;
+        cpu.registers.status |= FLAG_X;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 3);
+        assert_ne!(cpu.registers.status & FLAG_N, 0);
+        assert_ne!(cpu.registers.status & FLAG_C, 0);
+        assert_ne!(cpu.registers.status & FLAG_X, 0);
+    }
+
+    #[test]
+    fn and_or_data_register_operations() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xC081);
+        bus.put16(0x202, 0x8081);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0xF0;
+        cpu.registers.data[1] = 0x0F;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0);
+        assert_ne!(cpu.registers.status & FLAG_Z, 0);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0], 0x0F);
     }
 
     #[test]
