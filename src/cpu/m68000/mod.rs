@@ -464,12 +464,19 @@ impl M68000 {
             let sign = 1u32 << (size * 8 - 1);
             let old_x = self.registers.status & FLAG_X != 0;
             let data_reg = (opcode & 7) as usize;
+            let ea_pc = self.registers.pc;
+            let ea_address = self.registers.address[reg];
             let mut value = if memory_form {
                 self.read_ea(bus, mode, reg, size)
                     .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?
             } else {
                 self.registers.data[data_reg] & mask
             };
+            if memory_form {
+                // Rewind EA side effects so the write resolves the same address once.
+                self.registers.pc = ea_pc;
+                self.registers.address[reg] = ea_address;
+            }
             let mut extend = old_x;
             let mut carry = false;
             let mut overflow = false;
