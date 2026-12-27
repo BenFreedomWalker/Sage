@@ -128,7 +128,7 @@ mod tests {
     #[test]
     fn parses_standard_header_and_checksum() {
         let mut rom = vec![0; 0x204];
-        rom[0x100..0x110].copy_from_slice(b"SEGA MEGA DRIVE");
+        rom[0x100..0x110].copy_from_slice(b"SEGA MEGA DRIVE ");
         rom[0x120..0x12A].copy_from_slice(b"TEST GAME ");
         rom[0x18E..0x190].copy_from_slice(&0x1234u16.to_be_bytes());
         rom[0x1F0..0x1F1].copy_from_slice(b"U");
