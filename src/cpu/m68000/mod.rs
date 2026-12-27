@@ -340,7 +340,83 @@ impl M68000 {
         let address = self.registers.pc;
         let opcode = self.fetch16(bus);
 
-        let cycles = if opcode & 0xC000 == 0x0000
+        let cycles = if opcode & 0xF130 == 0xD100 || opcode & 0xF130 == 0x9100 {
+            let subtract = opcode & 0xF000 == 0x9000;
+            let size_code = ((opcode >> 6) & 3) as u8;
+            if size_code == 3 { return Err(CpuFault::IllegalInstruction { opcode, address }); }
+            let size = 1u8 << size_code;
+            let source_reg = (opcode & 7) as usize;
+            let dest_reg = ((opcode >> 9) & 7) as usize;
+            let memory = opcode & 8 != 0;
+            let (source, destination) = if memory {
+                let sa = self.registers.address[source_reg].wrapping_sub(Self::ea_step(size, source_reg));
+                self.registers.address[source_reg] = sa;
+                let source = match size { 1 => bus.read8(sa) as u32, 2 => bus.read16(sa) as u32, _ => bus.read32(sa) };
+                let da = self.registers.address[dest_reg].wrapping_sub(Self::ea_step(size, dest_reg));
+                self.registers.address[dest_reg] = da;
+                let destination = match size { 1 => bus.read8(da) as u32, 2 => bus.read16(da) as u32, _ => bus.read32(da) };
+                (source, destination)
+            } else {
+                (self.registers.data[source_reg] & Self::size_mask(size), self.registers.data[dest_reg] & Self::size_mask(size))
+            };
+            let x = u32::from(self.registers.status & FLAG_X != 0);
+            let old_zero = self.registers.status & FLAG_Z != 0;
+            let mask = Self::size_mask(size);
+            let result = if subtract { destination.wrapping_sub(source).wrapping_sub(x) & mask } else { destination.wrapping_add(source).wrapping_add(x) & mask };
+            let sign = 1u32 << (size * 8 - 1);
+            let carry = if subtract { (destination as u64) < source as u64 + x as u64 } else { destination as u64 + source as u64 + x as u64 > mask as u64 };
+            let overflow = if subtract { ((destination ^ source) & (destination ^ result) & sign) != 0 } else { (!(destination ^ source) & (destination ^ result) & sign) != 0 };
+            self.registers.status &= !(FLAG_N | FLAG_Z | FLAG_V | FLAG_C | FLAG_X);
+            if result & sign != 0 { self.registers.status |= FLAG_N; }
+            if result == 0 && old_zero { self.registers.status |= FLAG_Z; }
+            if overflow { self.registers.status |= FLAG_V; }
+            if carry { self.registers.status |= FLAG_C | FLAG_X; }
+            if memory {
+                let da = self.registers.address[dest_reg];
+                match size { 1 => bus.write8(da, result as u8), 2 => bus.write16(da, result as u16), _ => bus.write32(da, result) }
+                18
+            } else {
+                self.registers.data[dest_reg] = (self.registers.data[dest_reg] & !mask) | result;
+                4
+            }
+        } else if opcode & 0xF1F0 == 0xC100 || opcode & 0xF1F0 == 0x8100 {
+            let subtract = opcode & 0xF000 == 0x8000;
+            let source_reg = (opcode & 7) as usize;
+            let dest_reg = ((opcode >> 9) & 7) as usize;
+            let memory = opcode & 8 != 0;
+            let (source, destination) = if memory {
+                let sa = self.registers.address[source_reg].wrapping_sub(Self::ea_step(1, source_reg));
+                self.registers.address[source_reg] = sa;
+                let source = bus.read8(sa) as u32;
+                let da = self.registers.address[dest_reg].wrapping_sub(Self::ea_step(1, dest_reg));
+                self.registers.address[dest_reg] = da;
+                (source, bus.read8(da) as u32)
+            } else {
+                (self.registers.data[source_reg] & 0xFF, self.registers.data[dest_reg] & 0xFF)
+            };
+            let x = u32::from(self.registers.status & FLAG_X != 0);
+            let old_zero = self.registers.status & FLAG_Z != 0;
+            let (result, carry) = if subtract {
+                let binary = destination as i32 - source as i32 - x as i32;
+                let mut adjusted = binary;
+                if (destination & 15) as i32 - (source & 15) as i32 - x as i32 < 0 { adjusted -= 6; }
+                let borrow = adjusted < 0;
+                if borrow { adjusted -= 0x60; }
+                (adjusted as u8, borrow)
+            } else {
+                let mut adjusted = destination + source + x;
+                if (destination & 15) + (source & 15) + x > 9 { adjusted += 6; }
+                let carry = adjusted > 0x99;
+                if carry { adjusted += 0x60; }
+                (adjusted as u8, carry)
+            };
+            self.registers.status &= !(FLAG_N | FLAG_Z | FLAG_V | FLAG_C | FLAG_X);
+            if result & 0x80 != 0 { self.registers.status |= FLAG_N; }
+            if result == 0 && old_zero { self.registers.status |= FLAG_Z; }
+            if carry { self.registers.status |= FLAG_C | FLAG_X; }
+            if memory { bus.write8(self.registers.address[dest_reg], result); 18 }
+            else { self.registers.data[dest_reg] = (self.registers.data[dest_reg] & 0xFFFF_FF00) | result as u32; 6 }
+        } else if opcode & 0xC000 == 0x0000
             && matches!((opcode >> 12) & 0xF, 1 | 2 | 3)
         {
             // MOVE.B / MOVE.L / MOVE.W, including MOVEA destinations.
@@ -1688,6 +1764,74 @@ mod tests {
         assert_eq!(cpu.registers.address[2], 0x20);
         assert_ne!(cpu.registers.status & FLAG_X, 0);
         assert_eq!(cpu.registers.status & FLAG_Z, 0);
+    }
+
+    #[test]
+    fn addx_and_subx_include_extend() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xD101);
+        bus.put16(0x202, 0x9101);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x0F;
+        cpu.registers.data[1] = 0;
+        cpu.registers.status |= FLAG_X;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFF, 0x10);
+        cpu.registers.data[0] = 0x10;
+        cpu.registers.data[1] = 0;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFF, 0x0F);
+    }
+
+    #[test]
+    fn addx_subx_and_bcd_memory_modes_predecrement() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xD109);
+        bus.put16(0x202, 0x9109);
+        bus.put16(0x204, 0xC109);
+        bus.put16(0x206, 0x8109);
+        bus.write8(0x2FFF, 1);
+        bus.write8(0x3FFF, 2);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x4000;
+        cpu.registers.address[1] = 0x3000;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(bus.read8(0x3FFF), 3);
+        cpu.registers.address[0] = 0x4000;
+        cpu.registers.address[1] = 0x3000;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(bus.read8(0x3FFF), 2);
+        bus.write8(0x2FFF, 1);
+        bus.write8(0x3FFF, 9);
+        cpu.registers.address[0] = 0x4000;
+        cpu.registers.address[1] = 0x3000;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(bus.read8(0x3FFF), 0x10);
+        bus.write8(0x2FFF, 1);
+        bus.write8(0x3FFF, 0x10);
+        cpu.registers.address[0] = 0x4000;
+        cpu.registers.address[1] = 0x3000;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(bus.read8(0x3FFF), 9);
+    }
+
+    #[test]
+    fn abcd_and_sbcd_adjust_decimal_register_operands() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xC101);
+        bus.put16(0x202, 0x8101);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 9;
+        cpu.registers.data[1] = 1;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFF, 0x10);
+        cpu.registers.data[0] = 0x10;
+        cpu.registers.data[1] = 1;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFF, 9);
     }
 
     fn unknown_opcode_reports_its_address() {
