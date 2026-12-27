@@ -1,0 +1,1960 @@
+!This program cannot be run in DOS mode.
+ERich
+.text
+`.rdata
+@.data
+.rsrc
+_ZY[X
+_ZY[X
+EI t>
+EI tE
+uM_][X
+_ZY[X
+_ZY[X
+EI t:
+EI tA
+<"u43
+E0ZX+
+t$TWVP
+^[t$9-|
+uZjTVh8
+_^][u
+T$HPj
+L$`SQ
+D$PSP
+D$\KGV1
+D$,RPj
+L$|Qh
+D$<(DN
+D$H$DN
+D$P@EN
+_^][3
+ulh ty
+ulh`vy
+L4 WQS
+L$`][3
+SUVWu
+_^][3
+HhPIN
+D$X0yD
+Ph8JN
+QPh0JN
+Ph,JN
+_Qh(JN
+_Ph$JN
+Rh(JN
+Qh$JN
+L$,_^[3
+D,0< t
+D,0< t
+D,0<"
+l,0tN
++< t'<	t#<
+D,0< t
+D,0< t
+D,0< t
+D,0< 
+l,0t*
+<	t#<
+D,0< t
+D,0,0
+D,3,0
+D,0< t
+<	t%<
+D,0< t
+D,0,0
+D,3,0
+D,3,0
+L$(QV
+D$$Rh
+SVWjd3
+L$ SQ
+gffftx
+L$0UQ
+\$ ;\$(
+u Sh`LN
+ShPLN
+SRVUWP
+QTSSVUWP
+QTSSV
+QTSSj
+L$,SQ
+PhpMN
+L$,VQ
+Ph4MN
+v]UVW
+Sh$vN
+D$HSP
+t2PhpMN
+Ph4MN
+L$HSQ
+Sh$vN
+Sh$vN
+RPVWh
+t#hHRN
+D$0SP
+t$Ph,RN
+t$Ph|QN
+t$Ph`QN
+L$0SQ
+T$4RP
+L$0SQ
+t$PhDQN
+Sh$vN
+t#hHRN
+QTSSj
+L$0SQ
+D$0SP
+L$0SQ
+Ph|QN
+l$(VW
+uphdvN
+u^htvN
+Uh Sj
+t*hDSN
+Q$Uh$Sj
+Uh(Sj
+R4j	QP
+R4j	QP
+R4j	QP
+R4j	QP
+R4j	QP
+R4j	QP
+R4j	QP
+R4j	QP
+R4j	QP
+R4j	QP
+ShxSj
+L$0[3
+j0PQj
+BLt"VW
+twf9h
+t?f9h
+tGf9X
+D$&Ph>
+D$$hDnN
+L$ Qha
+D$$h(nN
+L$ Qha
+T$ Rj
+D$ hDnN
+T$ h(nN
+Sh`XE
+< t#<0
+<0rz<Fwv<9v
+L$T[_^]3
+< t#<0
+D$!xt9
+<0rL<FwH<9v
+L$H_^[3
+t!< t
+L$$Qh
+L$d_^][3
+uHhdoN
+*hDoN
++5Tn[
++5Tn[
+t=WVj
+D$@C:\
+95,Sj
+D$<0sN
+L$hQh
+T$hRh
+SWj02
+L$$Qh
+L$ v0h
+D$ Ph
+L$ Qh
+T$ Rh
+D$ v0h
+D$$Ph
+L$ Qh
+T$ Rh
+D$ Ph
+L$ Qh
+T$ Rh
+D$ Ph
+Sh$uN
+Sh$uN
+Sh$uN
+T$$RSSh
+j0j h
+t$@u+
+\$,WW
+qQRPh
+T$4RP
+D$HVP
+T$DRj
+L$HVQ
+D$DPj
+T$DRj
+D$DPj
+L$HVQ
+D$DPj
+T$DRj
+T$DRj
+L$HVQ
+L$DQj
+D$HSP
+L$DQj
+ux8D$
+D$8RP
+T$@QR
+T$0QR
+L$8PQ
+L$tQRP
+D$tPQR
+T$tRPQ
+95 -}
+</s!V
+t}h yN
+$SUVWh
+T$@RW
+vhhyN
+_^][3
+T$$Rj
+T$8h|yN
+L$l_^[]3
+L$ Qj
+u	_^3
+D$$h(JN
+L$ Qh
+D$$h(JN
+L$ Qh
+L$$Qh0
+_^][3
+*hhzN
+\$8UV
+t$$W3
+:\$$u
+:\$(u
+T$$8Q
+T$(8Q
+L$$QP
+T$$PQR
+D$0Pj
+D$TPWQj
+L$ Qh
+T$TSR
+9|$|uq
+t$0)D$,+
+t$,)D$4)D$0+
+4;\$8
+,@uLU
+_^][3
+_^][3
+PhpSb
+L$$^3
+Vj	hl
+Vj	hu
+Vj	h~
+toVSh
+T$`h`{N
+D$84|N
+S8D$U
+Vj	hl
+Vj	hu
+Vj	h~
+D$_@u
+T$dj8R
+Vj@h`n[
+VjPh`_y
+T$dj R
+D$dj0P
+T$dj4R
+T$dh`{N
+D$D4|N
+Vj@h`n[
+VjPh`_y
+L$hj Q
+D$hj4P
+u*h$|N
+SVWP3
+s h0	
+s h0	
+D$(SP
+D$(SP
+D$(SP
+D$(SP
+D$(SP
+L$,QSP
+T$,RSP
+]_^[3
+u_9\$
+Qh`xy
+0_^[3
+l$8$Rj
+;5Ln[
+L$$SQ
+T$0t_
+L$ Qj
+Rh4uN
+<1t[<-
+u|<"u
+_^][3
+t!USVW
+T$XRj
+FFFFFFFFFFFFFFFF
+ !""""""""""#$%&F'FFFFFFFFFFFFFFFFF()F*+F,-FF.FF/01F2FFFFFFF3333333333333333FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF456789:;FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF<F=FFFFFFF>?@ABCDFEEEEEEEEEEEEEEEE
+9=Xn[
+9=Xn[
+9=Xn[
+9=Xn[
+Sh`_y
+9=Xn[
+9=Xn[
+@X]_^
+< t*<0t7]_X
+$`<`um
+$`<`um
+T$ _[
+PSQV3
+u#WQ3
+<dt(S
+u'_PW
+Sh`_y
+D$8`vy
+|$TSuf
+|$UEu_
+|$VGuX
+|$WAuQ
+_8T$XuI
+|$YCuB
+|$ZDu;8T$[u5
+R8D$\u-
+|$]Ou&
+M8L$^u
+8D$du
+|$eAu
+8L$fu
+8T$gu
+D$tPQ
+D$`PQ
+8L$DW
+L$@_^[3
+D$8`vy
+uCRPSQ
+SVWQR
+ZY_^[
+	sBRP
+ sBRP
+SQRVWU3
+]_^ZY[
+uq$0<0tX<
+tA< t
+9=Xn[
+9=Xn[
+uWSWW
+[_[^X
+YX_[^X
+uaSWW
+[_[^X
+YX_[^X
+_Y]QVW
+_Y]QVW
+^_[ZY
+^_[ZY
+^_[ZY
+^_[ZY
+^_[ZY
+^_[ZY
+^_[ZY
+^_[ZY
+ 0123456789.
+42_[ZY
+42_[ZY
+<?wF,0
+VWSQR
+ZY[_^
+_[t	f
+<$tPf
+WWWWW
+WWWWW
+PPPPP
+VVVVV
+SSSSS
+VVVVV
+VVVVV
+SSSSS
+Ph<Ki
+WWWWW
+VVVVV
+QQSVWd
+SSSSS
+9] uO
+9] tH9]$u>9](u>
+>:u5;
+<\t	<.u
+9E vEP
+9u(v#V
+9u wf
+^SSSSS
+WWWWW
+WWWWW
+SSSSS
+SSSSS
+SSSSS
+SSSSS
+VVVVV
+VVVVV
+YYuTVWh'
+Yh CN
+SSSSS
+AGG;M
+t#F9]
+SSSSS
+SSSSS
+SSSSS
+SSSSS
+VVVVV
+_VVVVV
+SSSSS
+SSSSS
+^WWWWW
+PPPPP
+SSSSS
+SSSSS
+VVVVV
+f-00f=
+tqJtE
+tNIt?It0It 
+WWWWW
+VVVVV
+~,WPV
+Y__^[
+\$ UV
+35<Ki
+D$,9h
+WWWWW
+SSSSS
+SSSSS
+VVVVV
+0WWWWW
+j@j ^V
+[j@j 
+WWWWW
+<at9<rt,<wt
+SSSSS
+tVHtG
+tDHt0
+SSSSS
+URPQQh
+VVVVV
+VVVVV
+VVVVV
+PPPPP
+<Yv8V
+VVVVV
+VVVVV
+VVVVV
+]_^[Y
+QSUVW
+_^][Y
+VVVVV
+VVVVV
+WWWWW
+s[S;7|G;w
+tR99u2
+@_^[]
+QQSV3
+YYt:V
+YYt4V
+, <Xw
+HHt@HHt
+HHt]+
+2If90t
+PPPPP
+0A@@Ju
+t^9(uZ
+tD9(u@
+Y_^][
+PPPPP
+WWWWW
+YSSSSS
+</YYt
+u8SS3
+9]$SS
+YYu-9D$
+t$<"u	3
+>=Yt/j
+tJVUP
+SSSSS
+Y]_^[
+< tK<	tG
+@PVSS
+t#SSUP
+t$$VSS
+_^][YY
+SSSSW
+SSSSW
+0SSSSS
+0SSSSS
+PPPPP
+v	N+D$
+_VVVVV
+t+Ht$Ht
+	X 9} 
+VW|Z;
+VW|[;
+VVVVV
+SSSSS
+WWWWW
+WWWWW
+SSSSS
+SSSSS
+tGHt.Ht&
+^SSSSS
+tySSS
+8VVVVV
+VVVVV
+VVVVV
+SSSSS
+SSSSS
+SVWUj
+;t$,v-
+UQPXY]Y[
+SSSSS
+SSSSS
+0SSSSS
+0SSSSS
+VVVVV
+WWWWW
+VVVVV
+950]i
+^SSSSS
+j"^SSSSS
+QSWVj
+v	N+D$
+^SSSSS
+^SSSSS
+j"^SSSSS
+9] SS
+v$;5,^i
+PPPPPPPP
+PPPPPPPP
+SSSSS
+SSSSS
+WWWWV
+t+WWVPV
+wIVSP
+SSSSS
+<+t(<-t$:
++t HHt
+u	f!M
+u&f!;f;
+VVVVV
+VVVVV
+VVVVV
+SSSSS
+SSSSS
+VVVVV
+P?PERT
+AUnknown ID3 Tag
+SendASPI32Command
+GetASPI32SupportInfo
+wnaspi32.dll
+X:X:X None
+AVI Logging Stopped
+%2.2d.avi
+Log AVI File
+AVI Files (*.AVI)
+*.avi
+\internal_
+Fusion_Unknown
+Fusion_Unknown.brm
+PAUSE/START
+Button 2
+Button 1
+MODE Button
+Button Z
+Button Y
+Button X
+START Button
+Button C
+Button B
+Button A
+RIGHT
+Fusion.tmp
+Select GG Patch File Folder
+Select SMS Patch File Folder
+PAT Files
+*.pat?
+Select State File Folder
+SS? Files
+*.ss?
+Select SxM File Folder
+S?M Files
+*.s?m
+Load SF7000 IPL ROM
+SF7000 IPL ROM
+*.bin;*.rom;*.sc
+Load GG BIOS
+GG BIOS
+Load SMS EUR BIOS
+SMS EUR BIOS
+*.sms
+Load SMS JAP BIOS
+SMS JAP BIOS
+*.sms
+Load SMS USA BIOS
+SMS USA BIOS
+*.sms
+Load Genesis Security BIOS
+Genesis BIOS
+*.bin
+Select Patch File Folder
+PAT Files
+*.pat
+GS? Files
+*.gs?
+Select SRM File Folder
+SRM Files
+*.srm
+Select BRM File Folder
+BRM Files
+*.brm
+Load MegaCD EUR BIOS
+MegaCD EUR BIOS
+*.bin
+Load MegaCD JAP BIOS
+MegaCD JAP BIOS
+*.bin
+Load SegaCD USA BIOS
+SegaCD USA BIOS
+*.bin
+Load 32X SH2 Slave BIOS
+32X SH2 Slave BIOS
+*.bin
+Load 32X SH2 Master BIOS
+32X SH2 Master BIOS
+*.bin
+Load 32X M68K (Genesis) BIOS
+32X M68K BIOS
+*.bin
+Press the key to use for 
+Press Button/Direction or Keyboard Key to use for 
+NOTE: While in game use F12 to toggle mouse capture
+2. Mouse
+1. Keyboard
+Light Phaser
+Paddle
+Control Pad
+Justifier
+Menacer
+Mouse
+6 Btn Pad
+3 Btn Pad
+[Empty]
+Select Screenshots Folder
+TGA and BMP Files
+*.tga;*.bmp
+Fusion Configuration
+%s=%s
+;---------------------------------
+;---------------------------------
+;---------------------------------
+; Fusion Configuration File
+;---------------------------------
+c:\32XBios\32X_S_BIOS.bin
+c:\32XBios\32X_M_BIOS.bin
+c:\32XBios\32X_G_BIOS.bin
+C:\SegaCDBIOS\eu_mcd1_9210.bin
+C:\SegaCDBIOS\jp_mcd1_9111.bin
+C:\SegaCDBIOS\us_scd1_9210.bin
+\*.avi
+\*.vgm
+\*.wav
+\Fusion.ini
+INDEX
+PREGAP
+AUDIO
+MODE1/2352
+MODE1/2048
+TRACK
+nullwav.nullwav
+?Cursor_8.raw
+CDTray.raw
+Unable to Set Viewport:
+Direct3D Init Error: #7
+Unable to Create Direct3D Device:
+Direct3D Init Error: #6
+Unable to query Direct3D Interface:
+Direct3D Init Error: #5
+Unable to get Attached Surface.
+Direct3D Init Error: #4
+Unable to create Primary Surface:
+Direct3D Init Error: #3
+Unable to set Display Mode.
+Direct3D Init Error: #2
+d@ 0123456789.
+?Unable to create Back Surface :o(
+Unable to associate clipper:
+Direct3d Init Error: #6
+Unable to set clipper hwnd:
+Your Desktop must be set to either
+HICOLOR (16-BIT) or TRUECOLOR (32-BIT)
+for this program to run.
+Kega System Requirement
+Unable to create clipper:
+Unable to get Primary Surface Pixel Format:
+Unable to set DirectDraw Cooperative Level.
+Direct3D Init Error: #1
+DirectX 7.0 or higher required.
+Direct3D Init Error #0:
+Unable to Create Textures
+Direct3D Init Error: #8
+DirectDraw Init Error: #7
+DirectDraw Init Error: #6
+DirectDraw Init Error: #5
+Your Desktop must be set to HICOLOR (16-BIT)
+for Fusion to run in Compatible Windowed mode.
+DirectDraw Init Error: #4
+DirectDraw Init Error: #3
+DirectDraw Init Error: #2
+DirectDraw Init Error: #1
+DirectDraw Init Error #0:
+Unable to get Primary Surface Pixel Format.
+%d. Joystick %d
+Cannot Set Keyboard Cooperative Level.
+DirectInput Init Error #3:
+Cannot Locate Keyboard Device.
+DirectInput Init Error #2:
+DirectInput Init Error #1:
+!	@Unrecognized error value.
+No error.
+Rectangle provided was not horizontally aligned on required boundary.
+This surface can not be restored because it was created in a different mode.
+Informs DirectDraw that the previous Blt which is transfering information to or from this Surface is incomplete.
+Region passed to Clipper::GetClipList is too small.
+This process already has created a primary surface.
+Returned when GetOverlayPosition is called on a hidden overlay.
+The surface being used is not a palette-based surface.
+Surface was not locked.  An attempt to unlock a surface that was not locked at all, or by this process, has been attempted.
+An attempt has been made to flip a surface that is not flippable.
+Returned when an overlay member is called for a non-overlay surface.
+No hardware support for 16 or 256 color palettes.
+No palette object attached to this surface.
+Returned when GetOverlayPosition is called on an overlay that UpdateOverlay has never been called on to establish a destination.
+Clipper notification requires an HWND or no HWND has previously been set as the CooperativeLevel HWND.
+Software emulation not available.
+A hardware-only DirectDraw object creation was attempted but the driver did not support any hardware.
+No DirectDraw ROP hardware.
+No DC was ever created for this surface.
+No clipper object attached to surface object.
+No blitter hardware present.
+Returned when the position of the overlay on the destination is no longer legal for that destination.
+The GUID passed to DirectDrawCreate is not a valid DirectDraw driver identifier.
+This surface can not be restored because it is an implicitly created surface.
+HWND used by DirectDraw CooperativeLevel has been subclassed, this prevents DirectDraw from restoring state.
+The CooperativeLevel HWND has already been set. It can not be reset while the process has surfaces or palettes created.
+An attempt was made to set the cooperative level when it was already set to exclusive.
+A DirectDraw object representing this driver has already been created for this process.
+An attempt was made to set a cliplist for a clipper object that is already monitoring an hwnd.
+Can't duplicate primary & 3D surfaces, or surfaces that are implicitly created.
+Windows can not create any more DCs.
+Return if a clipper object is attached to the source surface passed into a BltFast call.
+Vertical blank is in progress.
+Bitmask in the pixel format requested is unsupported by DirectDraw.
+FOURCC format requested is unsupported by DirectDraw.
+Width requested by DirectDraw is too large.
+Size requested by DirectDraw is too large, but the individual height and width are OK.
+Height requested by DirectDraw is too large.
+The requested surface is not attached.
+Access to this surface is being refused because the surface memory is gone. The DirectDrawSurface object representing this surface should have Restore called on it.
+Access to surface refused because the surface is obscured.
+Access to this surface is being refused because the surface is already locked by another thread.
+This surface is already a dependency of the surface it is being made a dependency of.
+This surface is already attached to the surface it is being attached to.
+Access to this palette is being refused because the palette is already locked by another thread.
+Can only have ony color key active at one time for overlays.
+The hardware does not support clipped overlays.
+The hardware needed for the requested operation has already been allocated.
+Overlay surfaces could not be z layered based on their BltOrder because the hardware does not support z layering of overlays.
+Operation could not be carried out because there is no hardware support for zbuffer blitting.
+Operation could not be carried out because there is no hardware support for vertical blank synchronized operations.
+Operation could not be carried out because there is no texture mapping hardware present or available.
+DirectDrawSurface is not in 8 bit color mode and the requested operation requires 8 bit color.
+DirectDrawSurface is not in 4 bit color index palette and the requested operation requires 4 bit color index palette.
+DirectDrawSurface is not in 4 bit color palette and the requested operation requires 4 bit color palette.
+Operation could not be carried out because there is no hardware support for stretching.
+Operation could not be carried out because there is no rotation hardware present or available.
+Operation could not be carried out because there is no appropriate raster op hardware present or available.
+No src color key specified for this operation.
+Operation could not be carried out because there is no overlay hardware present or available.
+Requested item was not found.
+Operation could not be carried out because there is no hardware present or available.
+There is no GDI present.
+Flipping visible surfaces is not supported.
+Operation requires the application to have exclusive mode but the application does not have exclusive mode.
+Create function called without DirectDraw object method SetCooperativeLevel being called.
+Operation could not be carried out because there is no hardware support of the destination color key.
+Surface doesn't currently have a color key
+Operation could not be carried out because there is no color conversion hardware present or available.
+No cliplist available.
+Operation could not be carried out because there is no alpha accleration hardware present or available.
+There is no 3D present.
+Operation could not be carried out because one or more surfaces are locked.
+Rectangle provided was invalid.
+The pixel format was invalid as specified.
+DirectDraw received a pointer that was an invalid DIRECTDRAW object.
+DirectDraw does not support the requested mode.
+DirectDraw does not support the provided cliplist.
+One or more of the caps bits passed to the callback are incorrect.
+Unable to match primary surface creation request with existing primary surface.
+Height of rectangle provided is not a multiple of reqd alignment.
+An exception was encountered while performing the requested operation.
+Support is currently not available.
+This surface can not be detached from the requested surface.
+This surface can not be attached to the requested surface.
+This object is already initialized.
+One or more of the parameters passed to the function are incorrect.
+DirectDraw does not have enough memory to perform the operation.
+Action not supported.
+Generic failure.
+GameGenie Codes Saved
+%6.6X:%2.2X	%s
+%6.6X:%4.4X	%s
+%6.6X:%2.2X
+%6.6X:%4.4X
+Possible codes found: %d
+Possible codes found: %d - too many to list
+ABCDEFGHJKLMNPRSTVWXYZ0123456789
+0123456789ABCDEF
+GameGenie Codes Loaded
+%6.6X:%2.2X	%s
+%6.6X:%4.4X	%s
+Invalid code, or too many codes.
+Error:
+MegaDrive Shutdown
+Genesis Shutdown
+Pico Shutdown
+MegaCD Shutdown
+SegaCD Shutdown
+GameGear Shutdown
+Master System Shutdown
+Hard Reset
+Master System Startup
+Soft Reset
+Loaded MegaDrive SRAM
+Loaded Genesis SRAM
+Loaded MegaCD Cartridge RAM
+Loaded SegaCD Cartridge RAM
+Loaded Gens MegaCD BRM+CRM File
+Loaded Gens SegaCD BRM+CRM File
+Loaded and converted a Gens concatenated Built-In+Cartridge BRM file.
+  A backup (.bak) of the original file has been made, and the file has
+  been converted into seperate BRM and CRM files for use by Fusion.
+  Use the 'Load RAM Cart' option to load the CRM file in future.
+Fusion Notice: Automatic File Conversion
+Loaded MegaCD Built-In RAM
+Loaded SegaCD Built-In RAM
+Loaded GameGear SRAM
+Loaded Master System SRAM
+Saved MegaDrive SRAM
+Saved Genesis SRAM
+Saved MegaCD Cartridge RAM
+Saved SegaCD Cartridge RAM
+Saved MegaCD Built-In RAM
+Saved SegaCD Built-In RAM
+Saved GameGear SRAM
+Saved Master System SRAM
+\\.\C:
+WARNING: Checksum Incorrect!
+Checksum Fixed
+Load Genesis/32X ROM
+Genesis/32X ROMS
+*.bin;*.smd;*.32x;*.zip;*.gen;*.md
+Load SegaCD Image
+SegaCD CUE/ISO Files (CUE,ISO)
+*.cue;*.iso
+SegaCD ISO/BIN Files (ISO,BIN)
+*.iso;*.bin
+Load GameGear ROM
+Load SMS/SG1000/SC3000 ROM
+GameGear ROMS (GG,ZIP)
+*.gg;*.zip
+SMS/SG1000/SC3000 (SMS,SG,SC,MV,ZIP)
+*.sms;*.zip;*.sg;*.sc;*.mv
+ZIP file does not contain a BIN, GEN, MD, SMD or 32X file.
+ROM not found
+This is probably not a Genesis/32X ROM!
+File Too Large!
+NO NAME
+File is not an SMS or GG file.
+This is probably not an SMS or GG ROM!
+ZIP file does not contain an SMS or GG file.
+This is probably not an SMS/GG ROM!
+- GameGear
+- Master System
+- Sega Game 1000
+- SC3000/SF7000
+- MegaCD
+- SegaCD
+- MegaDrive
+- Genesis
+- Pico
+(C) Steve Snake, 2010.
+Fusion 3.64 
+MsnMsgrUIManager
+Fusion\0Games\00\0\0\0\0\0\0
+Fusion\0Games\01\0Fusion: %s\0\0\0\0\0
+%dx%d
+Fusion
+KegaClass
+Unable to initialise ASPI driver.
+CD-ROM drives will not be available.
+Fusion : WARNING
+Connection Lost
+<Player %d> %s
+<%s> %s
+Player %d disconnected
+%s disconnected
+Game On!
+(Game is full)
+(Wrong ROM)
+(Wrong version)
+(Game in progress)
+Unable to connect.
+%d. %s (%d)
+Connected. Waiting for Game Start.
+Connecting...
+<Player 1> %s
+Click 'Start' to start game.
+Wait for players to join.
+Click 'Create' to start Server.
+Shared All
+Shared Port 1
+Normal Play
+Waiting for Players.
+RenderPluginOutput
+RenderPluginGetInfo
+\*.rpi
+Unknown     
+\Plugins
+ERROR: Disk Full?
+RAW TGA Screenshot saved
+TGA Screenshot saved
+BMP Screenshot saved
+Invalid Screenshot Path
+%s\%s%3.3d.%s
+Unknown CD
+State Slot %d Saved
+ERROR Saving State!
+State Saved
+Save State
+GG State Files (SGX)
+*.sgx
+SMS State Files (SSX)
+*.ssx
+ERROR Loading State!
+State Slot %d Loaded
+State Loaded
+Load State
+GG State Files (SG?)
+*.sg?
+SMS State Files (SS?)
+*.ss?
+SegaCD State Files (.GSX)
+*.gsx
+Genesis State Files (.GSX)
+*.gsx
+Genesis State Files (.GS?)
+*.gs?
+STATIC_8.RAW
+?%3d.%d
+Log VGM File
+VGM Files (*.VGM)
+*.vgm
+Sega Mega CD
+Sega CD
+Sega Mega Drive
+Sega Genesis
+Sega Game 1000
+Sega Game Gear
+Sega Master System
+File created with Kega Fusion 3.64, (C) Steve Snake 2010.
+DwmSetPresentParameters
+DwmIsCompositionEnabled
+DwmEnableMMCSS
+dwmapi.dll
+Log WAV File
+WAV Files (*.WAV)
+*.wav
+MegaCD Startup
+SegaCD Startup
+GameGear Startup
+SC3000/SF7000 Startup
+MegaDrive Startup
+Genesis Startup
+-auto
+-fullscreen
+Load a game first!
+SC3000 Keyboard Disabled
+SC3000 Keyboard Enabled
+Emulation Paused
+Emulation Started
+MSN Messenger Status Disabled
+MSN Messenger Status Enabled
+AVI Logging Started
+Sound Filter Disabled
+Sound Filter Enabled
+Brightness: TV
+Brightness: Monitor
+Normal Priority Mode
+High Priority Mode
+Shortcuts Enabled
+Shortcuts Disabled
+FastForward OFF
+FastForward ON
+Mouse Captured - F12 Releases
+Mouse Released - F12 Captures
+Sleeping Disabled
+Sleeping Enabled
+Standard Timing Enabled
+Alternate Timing Enabled
+LED Display Disabled
+LED Display Enabled
+FPS Display Disabled
+FPS Display Enabled
+Perfect Sync Disabled
+Perfect Sync Enabled
+VGM Logging Started
+VGM Logging Stopped
+WAV Logging Started
+WAV Logging Stopped
+Sound Overdrive Disabled
+Sound Overdrive Enabled
+SuperHQ Sound Disabled
+SuperHQ Sound Enabled
+44100hz Sound Selected
+22050hz Sound Selected
+Sound Enabled
+Sound Disabled
+VSync Disabled
+VSync Enabled
+TV Render Mode
+SCANLINES Render Mode
+DOUBLE Render Mode
+NORMAL Render Mode
+Start SegaCD / MegaCD first.
+SegaCD / MegaCD only
+Country AutoDetect OFF
+Country AutoDetect ON
+Country set to JAP
+Country set to USA
+Country set to EUR
+Pico Startup
+State Slot %d Selected
+State Slot %d Selected (Used)
+You must load a Master System, GameGear or Genesis/MegaDrive game before using the Game Genie.
+Game Genie
+@Loaded Gens CRM->CRM
+_C.crm
+Loaded Gens BRM->CRM
+_I.crm
+Load RAM Cart
+CRM Files
+*.crm
+BRM Files
+*.brm
+Create RAM Cart
+CRM Files (*.CRM)
+*.crm
+Please configure EUR BIOS in OPTIONS->SET CONFIG->SEGA CD
+Please configure JAP BIOS in OPTIONS->SET CONFIG->SEGA CD
+Please configure USA BIOS in OPTIONS->SET CONFIG->SEGA CD
+BIOS Not Found
+@gg_nor.all
+o@C3xx
+bad allocation
+CorExitProcess
+mscoree.dll
+e+000
+GAIsProcessorFeaturePresent
+KERNEL32
+?5Wg4p
+BC .=
+%S#[k
+"B <1=
+#.X'=
+?uZEeu
+uZEeu
+uZEeu
+?uZEeu
+?UUUUUU
+?UUUUUU
+m0_$@
+floor
+exp10
+log10
+?X&eB
+?h6_~
+?7Tf(
+=\uI=
+]vQ<)8
+|)P!?Ua0
+Eb2]A=
+hb?O2
+2ieO=
+|W8A=
+np?z 
+u?^p?o4
+Pex?0
+y1~?|"
+V%A+=
+?|I7Z#
+>,'1D=
+?g)([|X>=
+?IT$7
+:h"?bC
+@H#?43
+Ax#?uN}*
+r7Yr7=
+.K="=
+F0$?3=1
+H`$?h|
+&?~YK|
+sU0&?W
+:]=O>
+CqTR;
+AiFC.
+<{Q}<
+hI{L[
+<8bunz8
+?(FN\
+K<<H!
+m1WY$
+?#%X.y
+F||<##
+T~OXu
+<@En[vP
+UTF-8
+UTF-16LE
+UNICODE
+runtime error 
+TLOSS error
+SING error
+DOMAIN error
+R6034
+An application has made an attempt to load the C runtime library incorrectly.
+Please contact the application's support team for more information.
+R6033
+- Attempt to use MSIL code from this assembly during native code initialization
+This indicates a bug in your application. It is most likely the result of calling an MSIL-compiled (/clr) function from a native constructor or from DllMain.
+R6032
+- not enough space for locale information
+R6031
+- Attempt to initialize the CRT more than once.
+This indicates a bug in your application.
+R6030
+- CRT not initialized
+R6028
+- unable to initialize heap
+R6027
+- not enough space for lowio initialization
+R6026
+- not enough space for stdio initialization
+R6025
+- pure virtual function call
+R6024
+- not enough space for _onexit/atexit table
+R6019
+- unable to open console device
+R6018
+- unexpected heap error
+R6017
+- unexpected multithread lock error
+R6016
+- not enough space for thread data
+This application has requested the Runtime to terminate it in an unusual way.
+Please contact the application's support team for more information.
+R6009
+- not enough space for environment
+R6008
+- not enough space for arguments
+R6002
+- floating point support not loaded
+Microsoft Visual C++ Runtime Library
+<program name unknown>
+Runtime Error!
+Program: 
+Unknown exception
+bad exception
+.mixcrt
+EncodePointer
+KERNEL32.DLL
+DecodePointer
+FlsFree
+FlsSetValue
+FlsGetValue
+FlsAlloc
+(null)
+( 8PX
+700WP
+`h````
+xpxxxx
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+InitializeCriticalSectionAndSpinCount
+kernel32.dll
+_nextafter
+_logb
+frexp
+_hypot
+_cabs
+ldexp
+atan2
+GetProcessWindowStation
+GetUserObjectInformationA
+GetLastActivePopup
+GetActiveWindow
+MessageBoxA
+USER32.DLL
+('8PW
+700PP
+`h`hhh
+xppwpp
+ !"#$%&'()*+,-./0123456789:;<=>?@abcdefghijklmnopqrstuvwxyz[\]^_`abcdefghijklmnopqrstuvwxyz{|}~
+ !"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\]^_`ABCDEFGHIJKLMNOPQRSTUVWXYZ{|}~
+HH:mm:ss
+dddd, MMMM dd, yyyy
+MM/dd/yy
+December
+November
+October
+September
+August
+April
+March
+February
+January
+Saturday
+Friday
+Thursday
+Wednesday
+Tuesday
+Monday
+Sunday
+1#QNAN
+1#INF
+1#IND
+1#SNAN
+ Complete Object Locator'
+ Class Hierarchy Descriptor'
+ Base Class Array'
+ Base Class Descriptor at (
+ Type Descriptor'
+`local static thread guard'
+`managed vector copy constructor iterator'
+`vector vbase copy constructor iterator'
+`vector copy constructor iterator'
+`dynamic atexit destructor for '
+`dynamic initializer for '
+`eh vector vbase copy constructor iterator'
+`eh vector copy constructor iterator'
+`managed vector destructor iterator'
+`managed vector constructor iterator'
+`placement delete[] closure'
+`placement delete closure'
+`omni callsig'
+ delete[]
+ new[]
+`local vftable constructor closure'
+`local vftable'
+`RTTI
+`udt returning'
+`copy constructor closure'
+`eh vector vbase constructor iterator'
+`eh vector destructor iterator'
+`eh vector constructor iterator'
+`virtual displacement map'
+`vector vbase constructor iterator'
+`vector destructor iterator'
+`vector constructor iterator'
+`scalar deleting destructor'
+`default constructor closure'
+`vector deleting destructor'
+`vbase destructor'
+`string'
+`local static guard'
+`typeof'
+`vcall'
+`vbtable'
+`vftable'
+operator
+ delete
+__unaligned
+__restrict
+__ptr64
+__clrcall
+__fastcall
+__thiscall
+__stdcall
+__pascal
+__cdecl
+__based(
+CONOUT$
+SunMonTueWedThuFriSat
+JanFebMarAprMayJunJulAugSepOctNovDec
+WS2_32.dll
+acmStreamClose
+acmStreamPrepareHeader
+acmStreamOpen
+acmStreamUnprepareHeader
+acmStreamConvert
+MSACM32.dll
+PropertySheetA
+COMCTL32.dll
+DirectInputCreateEx
+DINPUT.dll
+DSOUND.dll
+DirectDrawCreateEx
+DDRAW.dll
+CreateEventA
+FreeLibrary
+GetProcAddress
+LoadLibraryA
+ResetEvent
+Sleep
+CloseHandle
+WaitForSingleObject
+FindClose
+FindNextFileA
+FindFirstFileA
+QueryPerformanceCounter
+QueryPerformanceFrequency
+GetVersionExA
+DeviceIoControl
+GetDriveTypeA
+CreateFileA
+SetPriorityClass
+GetCurrentProcess
+GetTickCount
+SetEvent
+KERNEL32.dll
+InsertMenuItemA
+DeleteMenu
+GetSubMenu
+GetDlgItemTextA
+SetWindowLongA
+SetFocus
+GetDlgItem
+SendDlgItemMessageA
+SendMessageA
+SetDlgItemTextA
+GetParent
+EnableWindow
+DispatchMessageA
+TranslateMessage
+PeekMessageA
+GetFocus
+PostMessageA
+UpdateWindow
+ShowWindow
+SetMenu
+ChangeDisplaySettingsA
+ClientToScreen
+GetClientRect
+GetWindowRect
+MessageBoxA
+EndDialog
+DialogBoxParamA
+SetWindowTextA
+FindWindowExA
+TranslateAcceleratorA
+GetMessageA
+ShowCursor
+LoadAcceleratorsA
+DrawMenuBar
+LoadBitmapA
+CreatePopupMenu
+GetMenuItemInfoA
+GetDesktopWindow
+LoadMenuA
+CreateWindowExA
+GetSystemMetrics
+RegisterClassExA
+LoadCursorA
+LoadIconA
+SetWindowPos
+CheckMenuItem
+EnableMenuItem
+TrackPopupMenu
+DefWindowProcA
+DestroyWindow
+PostQuitMessage
+EndPaint
+BeginPaint
+USER32.dll
+DeleteDC
+DeleteObject
+GetDIBits
+BitBlt
+SelectObject
+CreateCompatibleDC
+CreateCompatibleBitmap
+GDI32.dll
+GetSaveFileNameA
+GetOpenFileNameA
+comdlg32.dll
+GetUserNameA
+ADVAPI32.dll
+DragFinish
+DragQueryFileA
+SHELL32.dll
+GetLastError
+HeapFree
+HeapAlloc
+RtlUnwind
+GetModuleHandleA
+ExitProcess
+MultiByteToWideChar
+ExitThread
+ResumeThread
+CreateThread
+GetCommandLineA
+GetProcessHeap
+GetStartupInfoA
+TerminateProcess
+UnhandledExceptionFilter
+SetUnhandledExceptionFilter
+IsDebuggerPresent
+EnterCriticalSection
+LeaveCriticalSection
+ReadFile
+SetHandleCount
+GetStdHandle
+GetFileType
+DeleteCriticalSection
+SetFilePointer
+HeapDestroy
+HeapCreate
+VirtualFree
+VirtualAlloc
+HeapReAlloc
+WriteFile
+GetModuleFileNameA
+RaiseException
+WideCharToMultiByte
+GetConsoleCP
+GetConsoleMode
+TlsGetValue
+TlsAlloc
+TlsSetValue
+TlsFree
+InterlockedIncrement
+SetLastError
+GetCurrentThreadId
+InterlockedDecrement
+GetCPInfo
+GetACP
+GetOEMCP
+IsValidCodePage
+InitializeCriticalSection
+LCMapStringA
+LCMapStringW
+FreeEnvironmentStringsA
+GetEnvironmentStrings
+FreeEnvironmentStringsW
+GetEnvironmentStringsW
+GetCurrentProcessId
+GetSystemTimeAsFileTime
+SetStdHandle
+FlushFileBuffers
+HeapSize
+WriteConsoleA
+GetConsoleOutputCP
+WriteConsoleW
+GetStringTypeA
+GetStringTypeW
+GetLocaleInfoA
+SetEndOfFile
+0       ((((((((0       ((((((((
+0       ((((((((0       ((((((((
+""""""""*******:""""""""*******:
+""""""""*******:""""""""*******>
+ 0!4"4#0$4%0  !$"$# $$% & '$(,)(0410203440540$1 2 3$4 5$6$7 8(9,@
+`4a0b0c4d0e4`$a b c$d e$f$g h(i,p0q4r4s0t4u0p q$r$s t$u v w$x,y(
+	 1!5"5#1$5%1 !!%"%#!$%%!&!'%(-))0511213541550%1!2!3%4!5%6%7!8)9-@
+`5a1b1c5d1e5`%a!b!c%d!e%f%g!h)i-p1q5r5s1t5u1p!q%r%s!t%u!v!w%x-y)
+	 1!5"5#1$5%1 !!%"%#!$%%!&!'%(-))0511213541550%1!2!3%4!5%6%7!8)9-@
+`5a1b1c5d1e5
+ "!&"&#"$&%"&"'&(.)*$&%"&"'&(.)*0&1"2"3&4"5&6&7"8*9.4"5&6&7"8*9.@
+`&a"b"c&d"e&f&g"h*i.d"e&f&g"h*i.p"q&r&s"t&u"v"w&x.y*t&u"v"w&x.y*
+4#5'6'7#8+9/@
+`'a#b#c'd#e'f'g#h+i/d#e'f'g#h+i/p#q'r's#t'u#v#w'x/y+t'u#v#w'x/y+
+ #!'"'##$'%#&#''(/)+$'%#&#''(/)+0'1#2#3'4#5'6'7#8+9/4#5'6'7#8+9/@
+`'a#b#c'd#e'f'g#h+i/d#e'f'g#h+i/p#q'r's#t'u#v#w'x/y+t'u#v#w'x/y+
+ 0!4"4#0$4%0& '$(,)(*(+,,(-,.,/(0410203440546$7 8(9,:,;(<,=(>(?,@
+`4a0b0c4d0e4f$g h(i,j,k(l,m(n(o,p0q4r4s0t4u0v w$x,y(z({,|(},~,
+	 1!5"5#1$5%1&!'%(-))*)+-,)--.-/)0511213541556%7!8)9-:-;)<-=)>)?-@
+I	J	K
+]	^	_
+`5a1b1c5d1e5f%g!h)i-j-k)l-m)n)o-p1q5r5s1t5u1v!w%x-y)z){-|)}-~-
+	 1!5"5#1$5%1&!'%(-))*)+-,)--.-/)0511213541556%7!8)9-:-;)<-=)>)?-@
+I	J	K
+]	^	_
+`5a1b1c5d1e5
+ "!&"&#"$&%"&"'&(.)**:+>,:->.>/:0&1"2"3&4"5&6&7"8*9.:>;:<>=:>:?>@
+`&a"b"c&d"e&f&g"h*i.j>k:l>m:n:o>p"q&r&s"t&u"v"w&x.y*z:{>|:}>~>
+4#5'6'7#8+9/:?;;<?=;>;??@
+`'a#b#c'd#e'f'g#h+i/j?k;l?m;n;o?p#q'r's#t'u#v#w'x/y+z;{?|;}?~?
+ #!'"'##$'%#&#''(/)+*;+?,;-?.?/;0'1#2#3'4#5'6'7#8+9/:?;;<?=;>;??@
+`'a#b#c'd#e'f'g#h+i/j?k;l?m;n;o?p#q'r's#t'u#v#w'x/y+z;{?|;}?~?
+ 0@@P`lMGC>,
+////????OOOO____oooo
+RIFFAVI LISThdrlavihstrlstrhstrfmovi00wb00db00dcJUNKidx1<EN
+Graphics Compatibility Options
+ForceCompatibleGFX
+CompatibleGFXOpt
+EnhancedGFXOpt
+ForceFullScreen32
+VistaAeroIgnore
+VistaNoWndVSync
+DebugFlags
+Sound Compatibility Options
+ForceSWBuffer
+SG1000/SC3000/SMS/GG Specific
+LastSMSROM
+LastGGROM
+SMSUSABIOS
+SMSJAPBIOS
+SMSEURBIOS
+GGBIOS
+SF7000IPL
+SxMFiles
+SMSStateFiles
+SMSPatchFiles
+GGPatchFiles
+SMSSpriteLimitDisable
+YM2413Disable
+SMSBIOSDisable
+SMSBorderDisable
+GameGearZoom
+GameGearFull
+MegaDrive/Genesis Specific
+LastGenesisROM
+SRMFiles
+StateFiles
+PatchFiles
+GenesisBIOS
+AutoChecksums
+GenBorderDisable
+Mega CD/Sega CD Specific
+LastSegaCDImage
+SCDUSABIOS
+SCDJAPBIOS
+SCDEURBIOS
+SCDStateFiles
+DefaultDrive
+CDReadAhead
+CD+GMode
+ForceASPI
+BRMFiles
+BRMPerGame
+LEDEnabled
+PerfectSync
+32X Specific
+32XM68KBIOS
+32XMSH2BIOS
+32XSSH2BIOS
+Disable32X
+Fast32XTiming
+Expert Options [DANGER! RTFM!]
+RefreshRate60Hz
+RefreshRate50Hz
+UseExpertModes
+UseAutoSwitching
+MinSwitchDelay
+Mode256x240
+Mode256x480
+Mode320x240
+Mode320x480
+File History
+FileHistory0
+FileHistory1
+FileHistory2
+FileHistory3
+FileHistory4
+FileHistory5
+FileHistory6
+FileHistory7
+FileHistory8
+FileHistory9
+FileHistoryA
+FileHistoryB
+FileHistoryC
+FileHistoryD
+FileHistoryE
+FileHistoryF
+ShortenHistoryNames
+Netplay Settings
+NetplayName
+NetplayServer
+NetplayPlayers
+NetplayLatency
+NetplayBandwidth
+General Settings
+WAVFilesPath
+VGMFilesPath
+AVIFilesPath
+ScreenshotPath
+ScreenshotType
+ScreenshotMode
+CurrentCountry
+CountryAutoDetect
+CountryOrder
+CurrentWaveFormat
+SoundOverdrive
+PSGNoiseBoost
+SoundSuperHQ
+SoundDisabled
+SoundFilter
+CurrentRenderMode
+FullScreen
+DWindowXPos
+DWindowYPos
+DWindowSize
+DResolution
+DRenderMode
+DFixedAspect
+DFixedZoom
+DFiltered
+DNTSCAspect
+DNearestMultiple
+DScanlines
+VSyncEnabled
+Player1Keys
+Player1bKeys
+Player1cKeys
+Player1dKeys
+Player2Keys
+Player2bKeys
+Player2cKeys
+Player2dKeys
+Player1Buttons
+Player1bButtons
+Player1cButtons
+Player1dButtons
+Player2Buttons
+Player2bButtons
+Player2cButtons
+Player2dButtons
+Joystick1Type
+Joystick1bType
+Joystick1cType
+Joystick1dType
+Joystick2Type
+Joystick2bType
+Joystick2cType
+Joystick2dType
+Joystick1Using
+Joystick1bUsing
+Joystick1cUsing
+Joystick1dUsing
+Joystick2Using
+Joystick2bUsing
+Joystick2cUsing
+Joystick2dUsing
+Player1MSKeys
+Player2MSKeys
+Player1MSButtons
+Player2MSButtons
+Joystick1MSType
+Joystick2MSType
+Joystick1MSUsing
+Joystick2MSUsing
+MultiTapType
+InvertMouse
+LightgunCursor
+FPSEnabled
+CurrentRenderPlugin
+AllowSleeping
+AlternateTiming
+DisableShortcuts
+ThreadPriority
+StaticDisabled
+Brighten
+CartBootEnabled
+VGM_Version
+MSNStatusEnabled
+?~~~~
+?~~~~
+?~~~~
+?~~~~
+?~~~~
+?~~~~
+?????
+?????
+?????
+?????
+?????
+?????
+?????
+?????
+?????
+?????
+?????
+?????
+HPKM$%&
+Fusion 3.64 (C) Steve Snake, 6th March 2010
+Emulates the Sega SG1000, SC3000, Master System, GameGear, MegaDrive/Genesis, Mega/SegaCD, Pico, SVP and 32X.
+Honourable mentions to the following people, all of whom have helped in the production of Fusion in one way or another:
+Christian Schiller, Michel Gerritse, St
+phane Dallongeville,
+Charles MacDonald, Sam Pettus, Arakon, Tatsuyuki Satoh,
+Flavio Morsoletto, Snorter, Cowering, Dave, LordFlux, SpinelSun,
+Jagboy, Kitna, Stifu, Tomman, Stone, TascoDeluxe, Borisz,
+KingOfChaos, Sith/Wim, Notaz, TmEE, Sik, Christopher Eccleston,
+Billie Piper, John Barrowman, David Tennant, Freema Agyeman,
+Catherine Tate.
+""""3333DDDDUUUUffffwwww
+Qkkbal
+wn>Jj
+CDTray.raw
+{_zO>
+/;!bLO
+Q@~PJ
+-1`&D
++]>V+
+STATIC_8.raw%
+/Q\|e2!K
+75?s(:v
+X|:uDcZ
+s[GQ.
+?`MCSm{t<
+V~|T*
+Q Sit
+wa]!d
+@fa"Z{22
+L(	*I
+g-IJ9
+@8+#<
+hd1&Q
+4xf1b|
+g! !B
+dk.(l
+uUf1r`
+$jx_D-
+@BM.?
+~`f[a
+ck?q!
+nMatTk
+Log-\
+TE]~#
+FN^5Q
+)\bX$#B
+?99M'
+IPd{F
+{	:]n
+H^"q]&AB
+UXhRR
+AC799
+PoDWjn
+Iu!V=
+x3|J>
+Q]|d~
+KVnK jF
+2vi7'
+YEK.d
+D$ngN@NnE
+oKH#}
+J5y!*
+r9xW_
+{	Nk1
+iY?y;,
+#4 )>
+yyo%R
+AGG/g
+E_y1z
+c>@]h
+`++/Y
+dYyw%(
+VtUr-
+No%7bZN
+gg_nor.all
+up'qU
+Eyei1
+fs:~||<
+]go/~=~
+~eNbB
+]~e)f
+_Z}s1
+f4ODW!
+nE7;X
+>?M}5
+[J_Y`
+0@	_u%~
+`g*}ez#
+!;S9;L
+Cursor_8.raw
+CDTray.rawPK
+STATIC_8.rawPK
+gg_nor.allPK
+!;S9;L
+Cursor_8.rawPK
+@@@@PPPP
+<00000<
+60|000
+00`00
+@   @
+      
+@@@@@
+     
+@@@@@@
+@@@@@
+`    
+@@@@@
+@@@@@@@@
+@@`@@
+d@'"!
+@fffff
+@fffff
+{@fffff
+B@fffff
+2@fffff
+?ffffff
+?333333
+?333333
+@ffff
+[{@fffff~w@H
+Zk@fffff~g@H
+(\oT@
+(\oD@
+p=j@@\
+(\;@=
+p}7@q=
+p4@)\
+@ffffff
+@ffffff
+@ffffff
+AAAABBBBCCCCDDDDEEEEFFFFGGGGHHHHIIIIJJJJKKKKLLLLMMMMNNNNOOOO
+NqNqNqNq`"H
+"R2L0H
+Q2A.a2
+C	q `
+_CD_M_OK
+Q"A.a"
+_CD_S_OK"
+M_OK 
+log10
+.?AVbad_alloc@std@@
+.?AVexception@std@@
+.?AVtype_info@@
+.?AVbad_exception@std@@
+                          
+abcdefghijklmnopqrstuvwxyz
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+                          
+abcdefghijklmnopqrstuvwxyz
+ABCDEFGHIJKLMNOPQRSTUVWXYZ
+z?aUY
+zc%C1
+-64OS
+dddddeddeeee
+dddddddd
+{{bv\YU6??
+U\u\v
+byzybb\X?X
+npnnn
+XXYXX\b^\\
+4X\\^
+X????\\bzz
+||zb^\^u
+\?64466=?Y
+c|zb^v^b
+bbbby{{{{b\^
+bb\\\\\\\\XX
+KMQU?X?
+\buYY?=4
+XY\\????
+666?r?
+bbb\X??6
+6?XX?6
+OjGFGjOL
+LJF)FFF
+8888888:9888888:8558558:8558558:8668668:8698668:877877889789789:84484489498448::8
+89::8
+8:::8
+*8888889
+89:::8
+8:::8
+89::8
+889.89
+/8+08:8
+"8:8)282+8:8
+8:8888888:9888888:::::::::::::::::
+~pr_z
+4U__V
+V<<Z_aapd
+d9<<_
+uuutt
+C   }
+%SSSh
+f61) 
+9 MM)N
+peKpom
+~N)P!
+e{{wa|
+{1111f
+~N))!!1A:1;Zmn
+z{xem
+O))))')
+AZ\ae
+mpeeee
+;\ako
+f6116SZaaaaa
+kaamZ{
+|Zkmmp
+W;:9;Zmapeek
+;ZnA6
+|\kkmp
+hZAZkk\nnkn
+;;ZZ;
+|Zkaae
+i;\\ZZ
+Akpex
+p9ZZZ\
+Zapae
+122))P1
+S9;A;
+|Z\\Ak
+f1222))#)))#
+;A;SW
+~O22222)!#)))i
+f2212)!')22)1
+O2111Zk9161))
+9S6)S
+&)191
+; !!'1~
+ !!))
+11P2)
+|ZZ;Sj
+hZZZ;
+~))))1m
+6612#a
+\\ZAm
+i\\Z9
+apa\o
+inZZ;
+1;;Z;
+eea\o
+~hZ\k\
+m\\\;o
+pa\Zk
+imaep
+ma\ZW
+f2P))1
+aknAj
+ppa\;|
+p !!!!
+|\\\Zm
+ !!! m
+;Z\\o
+ak;1&
+P !   
+f161)9
+))'  
+W61P 
+a!P%11
+<assembly xmlns="urn:schemas-microsoft-com:asm.v1" manifestVersion="1.0">
+</assembly>PAPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADDINGXXPADDINGPADD

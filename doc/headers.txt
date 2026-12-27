@@ -1,0 +1,474 @@
+
+Fusion.exe:     file format pei-i386
+Fusion.exe
+architecture: i386, flags 0x0000012e:
+EXEC_P, HAS_LINENO, HAS_DEBUG, HAS_LOCALS, D_PAGED
+start address 0x004d277b
+
+Characteristics 0x103
+	relocations stripped
+	executable
+	32 bit words
+
+Time/Date		Sat Mar  6 19:04:56 2010
+Magic			010b	(PE32)
+MajorLinkerVersion	8
+MinorLinkerVersion	0
+SizeOfCode		000e3000
+SizeOfInitializedData	001bd000
+SizeOfUninitializedData	00000000
+AddressOfEntryPoint	000d277b
+BaseOfCode		00001000
+BaseOfData		000e4000
+ImageBase		00400000
+SectionAlignment	00001000
+FileAlignment		00001000
+MajorOSystemVersion	4
+MinorOSystemVersion	0
+MajorImageVersion	0
+MinorImageVersion	0
+MajorSubsystemVersion	4
+MinorSubsystemVersion	0
+Win32Version		00000000
+SizeOfImage		003ea000
+SizeOfHeaders		00001000
+CheckSum		002a998b
+Subsystem		00000002	(Windows GUI)
+DllCharacteristics	00000000
+SizeOfStackReserve	00100000
+SizeOfStackCommit	00001000
+SizeOfHeapReserve	00100000
+SizeOfHeapCommit	00001000
+LoaderFlags		00000000
+NumberOfRvaAndSizes	00000010
+
+The Data Directory
+Entry 0 00000000 00000000 Export Directory [.edata (or where ever we found it)]
+Entry 1 000efbbc 00000104 Import Directory [parts of .idata]
+Entry 2 003e0000 000097ec Resource Directory [.rsrc]
+Entry 3 00000000 00000000 Exception Directory [.pdata]
+Entry 4 00000000 00000000 Security Directory
+Entry 5 00000000 00000000 Base Relocation Directory [.reloc]
+Entry 6 00000000 00000000 Debug Directory
+Entry 7 00000000 00000000 Description Directory
+Entry 8 00000000 00000000 Special Directory
+Entry 9 00000000 00000000 Thread Storage Directory [.tls]
+Entry a 00000000 00000000 Load Configuration Directory
+Entry b 00000000 00000000 Bound Import Directory
+Entry c 000e4000 000002e4 Import Address Table Directory
+Entry d 00000000 00000000 Delay Import Directory
+Entry e 00000000 00000000 CLR Runtime Header
+Entry f 00000000 00000000 Reserved
+
+There is an import table in .rdata at 0x4efbbc
+
+The Import Tables (interpreted .rdata section contents)
+ vma:            Hint    Time      Forward  DLL       First
+                 Table   Stamp     Chain    Name      Thunk
+ 000efbbc	000eff6c 00000000 00000000 000effa4 000e42ac
+
+	DLL Name: WS2_32.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e42ac     18  <none> <none>
+	000e42b0     23  <none> <none>
+	000e42b4    115  <none> <none>
+	000e42b8      2  <none> <none>
+	000e42bc     52  <none> <none>
+	000e42c0      9  <none> <none>
+	000e42c4    116  <none> <none>
+	000e42c8     17  <none> <none>
+	000e42cc     20  <none> <none>
+	000e42d0      3  <none> <none>
+
+ 000efbd0	000efe70 00000000 00000000 000f001c 000e41b0
+
+	DLL Name: MSACM32.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e41b0  <none>  0025  acmStreamConvert
+	000e41b4  <none>  0028  acmStreamPrepareHeader
+	000e41b8  <none>  0027  acmStreamOpen
+	000e41bc  <none>  002b  acmStreamUnprepareHeader
+	000e41c0  <none>  0024  acmStreamClose
+
+ 000efbe4	000efcc8 00000000 00000000 000f003a 000e4008
+
+	DLL Name: COMCTL32.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e4008  <none>  0064  PropertySheetA
+	000e400c     17  <none> <none>
+
+ 000efbf8	000efcdc 00000000 00000000 000f005e 000e401c
+
+	DLL Name: DINPUT.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e401c  <none>  0001  DirectInputCreateEx
+
+ 000efc0c	000efce4 00000000 00000000 000f006a 000e4024
+
+	DLL Name: DSOUND.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e4024      1  <none> <none>
+
+ 000efc20	000efcd4 00000000 00000000 000f008c 000e4014
+
+	DLL Name: DDRAW.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e4014  <none>  000a  DirectDrawCreateEx
+
+ 000efc34	000efd0c 00000000 00000000 000f01f8 000e404c
+
+	DLL Name: KERNEL32.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e404c  <none>  01ca  GetSystemTimeAsFileTime
+	000e4050  <none>  0337  SetStdHandle
+	000e4054  <none>  00ee  FlushFileBuffers
+	000e4058  <none>  021c  HeapSize
+	000e405c  <none>  0399  WriteConsoleA
+	000e4060  <none>  0135  GetConsoleOutputCP
+	000e4064  <none>  004f  CreateEventA
+	000e4068  <none>  00f8  FreeLibrary
+	000e406c  <none>  01a0  GetProcAddress
+	000e4070  <none>  0252  LoadLibraryA
+	000e4074  <none>  02cf  ResetEvent
+	000e4078  <none>  0356  Sleep
+	000e407c  <none>  0034  CloseHandle
+	000e4080  <none>  0390  WaitForSingleObject
+	000e4084  <none>  00ce  FindClose
+	000e4088  <none>  00dc  FindNextFileA
+	000e408c  <none>  00d2  FindFirstFileA
+	000e4090  <none>  02a3  QueryPerformanceCounter
+	000e4094  <none>  02a4  QueryPerformanceFrequency
+	000e4098  <none>  01e9  GetVersionExA
+	000e409c  <none>  008a  DeviceIoControl
+	000e40a0  <none>  0153  GetDriveTypeA
+	000e40a4  <none>  0053  CreateFileA
+	000e40a8  <none>  0331  SetPriorityClass
+	000e40ac  <none>  0142  GetCurrentProcess
+	000e40b0  <none>  01df  GetTickCount
+	000e40b4  <none>  0316  SetEvent
+	000e40b8  <none>  0143  GetCurrentProcessId
+	000e40bc  <none>  0157  GetEnvironmentStringsW
+	000e40c0  <none>  00f7  FreeEnvironmentStringsW
+	000e40c4  <none>  0155  GetEnvironmentStrings
+	000e40c8  <none>  00f6  FreeEnvironmentStringsA
+	000e40cc  <none>  0245  LCMapStringW
+	000e40d0  <none>  0244  LCMapStringA
+	000e40d4  <none>  023f  IsValidCodePage
+	000e40d8  <none>  0193  GetOEMCP
+	000e40dc  <none>  00fd  GetACP
+	000e40e0  <none>  0104  GetCPInfo
+	000e40e4  <none>  0228  InterlockedDecrement
+	000e40e8  <none>  0146  GetCurrentThreadId
+	000e40ec  <none>  0328  SetLastError
+	000e40f0  <none>  022c  InterlockedIncrement
+	000e40f4  <none>  0364  TlsFree
+	000e40f8  <none>  0366  TlsSetValue
+	000e40fc  <none>  0363  TlsAlloc
+	000e4100  <none>  0365  TlsGetValue
+	000e4104  <none>  0133  GetConsoleMode
+	000e4108  <none>  0122  GetConsoleCP
+	000e410c  <none>  0394  WideCharToMultiByte
+	000e4110  <none>  02a7  RaiseException
+	000e4114  <none>  017d  GetModuleFileNameA
+	000e4118  <none>  03a4  WriteFile
+	000e411c  <none>  021a  HeapReAlloc
+	000e4120  <none>  0381  VirtualAlloc
+	000e4124  <none>  0383  VirtualFree
+	000e4128  <none>  0212  HeapCreate
+	000e412c  <none>  0214  HeapDestroy
+	000e4130  <none>  031b  SetFilePointer
+	000e4134  <none>  0081  DeleteCriticalSection
+	000e4138  <none>  0166  GetFileType
+	000e413c  <none>  01b9  GetStdHandle
+	000e4140  <none>  0324  SetHandleCount
+	000e4144  <none>  02b5  ReadFile
+	000e4148  <none>  0251  LeaveCriticalSection
+	000e414c  <none>  0098  EnterCriticalSection
+	000e4150  <none>  0239  IsDebuggerPresent
+	000e4154  <none>  03a3  WriteConsoleW
+	000e4158  <none>  034a  SetUnhandledExceptionFilter
+	000e415c  <none>  036e  UnhandledExceptionFilter
+	000e4160  <none>  035e  TerminateProcess
+	000e4164  <none>  01b7  GetStartupInfoA
+	000e4168  <none>  01a3  GetProcessHeap
+	000e416c  <none>  0110  GetCommandLineA
+	000e4170  <none>  006f  CreateThread
+	000e4174  <none>  02d2  ResumeThread
+	000e4178  <none>  00ba  ExitThread
+	000e417c  <none>  0174  GetLocaleInfoA
+	000e4180  <none>  0310  SetEndOfFile
+	000e4184  <none>  0223  InitializeCriticalSection
+	000e4188  <none>  01bd  GetStringTypeW
+	000e418c  <none>  01ba  GetStringTypeA
+	000e4190  <none>  0275  MultiByteToWideChar
+	000e4194  <none>  00b9  ExitProcess
+	000e4198  <none>  017f  GetModuleHandleA
+	000e419c  <none>  0171  GetLastError
+	000e41a0  <none>  0216  HeapFree
+	000e41a4  <none>  0210  HeapAlloc
+	000e41a8  <none>  02d7  RtlUnwind
+
+ 000efc48	000efe94 00000000 00000000 000f056c 000e41d4
+
+	DLL Name: USER32.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e41d4  <none>  02a4  TrackPopupMenu
+	000e41d8  <none>  00c2  EnableMenuItem
+	000e41dc  <none>  0039  CheckMenuItem
+	000e41e0  <none>  01be  LoadIconA
+	000e41e4  <none>  01ba  LoadCursorA
+	000e41e8  <none>  0217  RegisterClassExA
+	000e41ec  <none>  015d  GetSystemMetrics
+	000e41f0  <none>  0060  CreateWindowExA
+	000e41f4  <none>  01c6  LoadMenuA
+	000e41f8  <none>  010e  GetDesktopWindow
+	000e41fc  <none>  0134  GetMenuItemInfoA
+	000e4200  <none>  005e  CreatePopupMenu
+	000e4204  <none>  01b8  LoadBitmapA
+	000e4208  <none>  00b8  DrawMenuBar
+	000e420c  <none>  01b6  LoadAcceleratorsA
+	000e4210  <none>  028e  ShowCursor
+	000e4214  <none>  013a  GetMessageA
+	000e4218  <none>  02a7  TranslateAcceleratorA
+	000e421c  <none>  00e4  FindWindowExA
+	000e4220  <none>  0286  SetWindowTextA
+	000e4224  <none>  009e  DialogBoxParamA
+	000e4228  <none>  00c6  EndDialog
+	000e422c  <none>  008e  DefWindowProcA
+	000e4230  <none>  0174  GetWindowRect
+	000e4234  <none>  00ff  GetClientRect
+	000e4238  <none>  0040  ClientToScreen
+	000e423c  <none>  0020  ChangeDisplaySettingsA
+	000e4240  <none>  025d  SetMenu
+	000e4244  <none>  0292  ShowWindow
+	000e4248  <none>  02bc  UpdateWindow
+	000e424c  <none>  0202  PostMessageA
+	000e4250  <none>  0116  GetFocus
+	000e4254  <none>  0200  PeekMessageA
+	000e4258  <none>  02aa  TranslateMessage
+	000e425c  <none>  00a1  DispatchMessageA
+	000e4260  <none>  00c4  EnableWindow
+	000e4264  <none>  0145  GetParent
+	000e4268  <none>  0253  SetDlgItemTextA
+	000e426c  <none>  023b  SendMessageA
+	000e4270  <none>  0236  SendDlgItemMessageA
+	000e4274  <none>  0111  GetDlgItem
+	000e4278  <none>  0256  SetFocus
+	000e427c  <none>  0280  SetWindowLongA
+	000e4280  <none>  0113  GetDlgItemTextA
+	000e4284  <none>  0159  GetSubMenu
+	000e4288  <none>  0091  DeleteMenu
+	000e428c  <none>  018e  InsertMenuItemA
+	000e4290  <none>  0099  DestroyWindow
+	000e4294  <none>  0204  PostQuitMessage
+	000e4298  <none>  00c8  EndPaint
+	000e429c  <none>  000d  BeginPaint
+	000e42a0  <none>  01df  MessageBoxA
+	000e42a4  <none>  0283  SetWindowPos
+
+ 000efc5c	000efcec 00000000 00000000 000f05ea 000e402c
+
+	DLL Name: GDI32.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e402c  <none>  002c  CreateCompatibleBitmap
+	000e4030  <none>  008f  DeleteObject
+	000e4034  <none>  008c  DeleteDC
+	000e4038  <none>  0012  BitBlt
+	000e403c  <none>  016a  GetDIBits
+	000e4040  <none>  020e  SelectObject
+	000e4044  <none>  002d  CreateCompatibleDC
+
+ 000efc70	000eff98 00000000 00000000 000f061c 000e42d8
+
+	DLL Name: comdlg32.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e42d8  <none>  0009  GetOpenFileNameA
+	000e42dc  <none>  000b  GetSaveFileNameA
+
+ 000efc84	000efcc0 00000000 00000000 000f063a 000e4000
+
+	DLL Name: ADVAPI32.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e4000  <none>  0124  GetUserNameA
+
+ 000efc98	000efe88 00000000 00000000 000f0668 000e41c8
+
+	DLL Name: SHELL32.dll
+	vma:     Ordinal  Hint  Member-Name  Bound-To
+	000e41c8  <none>  001f  DragFinish
+	000e41cc  <none>  0021  DragQueryFileA
+
+ 000efcac	00000000 00000000 00000000 00000000 00000000
+
+The .rsrc Resource Directory section:
+000  Type Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 7
+010   Entry: ID: 0x000002, Value: 0x80000048
+048    Name Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+058     Entry: ID: 0x00006f, Value: 0x800001d0
+1d0      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+1e0       Entry: ID: 0x000809, Value: 0x000518
+518        Leaf: Addr: 0x3e0748, Size: 0x000c98, Codepage: 1252
+018   Entry: ID: 0x000003, Value: 0x80000060
+060    Name Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 3
+070     Entry: ID: 0x000001, Value: 0x800001e8
+1e8      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+1f8       Entry: ID: 0x000809, Value: 0x000528
+528        Leaf: Addr: 0x3e13e0, Size: 0x000568, Codepage: 1252
+078     Entry: ID: 0x000002, Value: 0x80000200
+200      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+210       Entry: ID: 0x000809, Value: 0x000538
+538        Leaf: Addr: 0x3e1948, Size: 0x0008a8, Codepage: 1252
+080     Entry: ID: 0x000003, Value: 0x80000218
+218      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+228       Entry: ID: 0x000809, Value: 0x000548
+548        Leaf: Addr: 0x3e21f0, Size: 0x000ea8, Codepage: 1252
+020   Entry: ID: 0x000004, Value: 0x80000088
+088    Name Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 3
+098     Entry: ID: 0x000065, Value: 0x80000230
+230      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+240       Entry: ID: 0x000809, Value: 0x000558
+558        Leaf: Addr: 0x3e3098, Size: 0x0011d4, Codepage: 1252
+0a0     Entry: ID: 0x000066, Value: 0x80000248
+248      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+258       Entry: ID: 0x000809, Value: 0x000568
+568        Leaf: Addr: 0x3e426c, Size: 0x000318, Codepage: 1252
+0a8     Entry: ID: 0x000072, Value: 0x80000260
+260      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+270       Entry: ID: 0x000809, Value: 0x000578
+578        Leaf: Addr: 0x3e4584, Size: 0x000a04, Codepage: 1252
+028   Entry: ID: 0x000005, Value: 0x800000b0
+0b0    Name Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 21
+0c0     Entry: ID: 0x000067, Value: 0x80000278
+278      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+288       Entry: ID: 0x000809, Value: 0x000588
+588        Leaf: Addr: 0x3e4f88, Size: 0x0000f8, Codepage: 1252
+0c8     Entry: ID: 0x000068, Value: 0x80000290
+290      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+2a0       Entry: ID: 0x000809, Value: 0x000598
+598        Leaf: Addr: 0x3e5080, Size: 0x0004c8, Codepage: 1252
+0d0     Entry: ID: 0x000069, Value: 0x800002a8
+2a8      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+2b8       Entry: ID: 0x000809, Value: 0x0005a8
+5a8        Leaf: Addr: 0x3e5548, Size: 0x00030e, Codepage: 1252
+0d8     Entry: ID: 0x00006a, Value: 0x800002c0
+2c0      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+2d0       Entry: ID: 0x000809, Value: 0x0005b8
+5b8        Leaf: Addr: 0x3e5858, Size: 0x000a3e, Codepage: 1252
+0e0     Entry: ID: 0x00006b, Value: 0x800002d8
+2d8      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+2e8       Entry: ID: 0x000809, Value: 0x0005c8
+5c8        Leaf: Addr: 0x3e6298, Size: 0x0001a4, Codepage: 1252
+0e8     Entry: ID: 0x00006c, Value: 0x800002f0
+2f0      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+300       Entry: ID: 0x000809, Value: 0x0005d8
+5d8        Leaf: Addr: 0x3e643c, Size: 0x00009c, Codepage: 1252
+0f0     Entry: ID: 0x000070, Value: 0x80000308
+308      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+318       Entry: ID: 0x000809, Value: 0x0005e8
+5e8        Leaf: Addr: 0x3e64d8, Size: 0x000396, Codepage: 1252
+0f8     Entry: ID: 0x000071, Value: 0x80000320
+320      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+330       Entry: ID: 0x000809, Value: 0x0005f8
+5f8        Leaf: Addr: 0x3e6870, Size: 0x000630, Codepage: 1252
+100     Entry: ID: 0x000073, Value: 0x80000338
+338      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+348       Entry: ID: 0x000809, Value: 0x000608
+608        Leaf: Addr: 0x3e6ea0, Size: 0x000242, Codepage: 1252
+108     Entry: ID: 0x000079, Value: 0x80000350
+350      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+360       Entry: ID: 0x000809, Value: 0x000618
+618        Leaf: Addr: 0x3e70e4, Size: 0x0000cc, Codepage: 1252
+110     Entry: ID: 0x00007b, Value: 0x80000368
+368      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+378       Entry: ID: 0x000809, Value: 0x000628
+628        Leaf: Addr: 0x3e71b0, Size: 0x0002dc, Codepage: 1252
+118     Entry: ID: 0x00007c, Value: 0x80000380
+380      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+390       Entry: ID: 0x000809, Value: 0x000638
+638        Leaf: Addr: 0x3e748c, Size: 0x00034c, Codepage: 1252
+120     Entry: ID: 0x00007d, Value: 0x80000398
+398      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+3a8       Entry: ID: 0x000809, Value: 0x000648
+648        Leaf: Addr: 0x3e77d8, Size: 0x000338, Codepage: 1252
+128     Entry: ID: 0x00007e, Value: 0x800003b0
+3b0      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+3c0       Entry: ID: 0x000809, Value: 0x000658
+658        Leaf: Addr: 0x3e7b10, Size: 0x00031c, Codepage: 1252
+130     Entry: ID: 0x00007f, Value: 0x800003c8
+3c8      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+3d8       Entry: ID: 0x000809, Value: 0x000668
+668        Leaf: Addr: 0x3e7e2c, Size: 0x000340, Codepage: 1252
+138     Entry: ID: 0x000080, Value: 0x800003e0
+3e0      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+3f0       Entry: ID: 0x000809, Value: 0x000678
+678        Leaf: Addr: 0x3e816c, Size: 0x0002e8, Codepage: 1252
+140     Entry: ID: 0x000081, Value: 0x800003f8
+3f8      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+408       Entry: ID: 0x000809, Value: 0x000688
+688        Leaf: Addr: 0x3e8454, Size: 0x00028c, Codepage: 1252
+148     Entry: ID: 0x000083, Value: 0x80000410
+410      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+420       Entry: ID: 0x000809, Value: 0x000698
+698        Leaf: Addr: 0x3e86e0, Size: 0x000284, Codepage: 1252
+150     Entry: ID: 0x000084, Value: 0x80000428
+428      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+438       Entry: ID: 0x000809, Value: 0x0006a8
+6a8        Leaf: Addr: 0x3e8964, Size: 0x0002d0, Codepage: 1252
+158     Entry: ID: 0x000085, Value: 0x80000440
+440      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+450       Entry: ID: 0x000809, Value: 0x0006b8
+6b8        Leaf: Addr: 0x3e8c34, Size: 0x0002e0, Codepage: 1252
+160     Entry: ID: 0x000086, Value: 0x80000458
+458      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+468       Entry: ID: 0x000809, Value: 0x0006c8
+6c8        Leaf: Addr: 0x3e8f14, Size: 0x0004d8, Codepage: 1252
+030   Entry: ID: 0x000009, Value: 0x80000168
+168    Name Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 5
+178     Entry: ID: 0x00006e, Value: 0x80000470
+470      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+480       Entry: ID: 0x000809, Value: 0x0006d8
+6d8        Leaf: Addr: 0x3e93ec, Size: 0x000160, Codepage: 1252
+180     Entry: ID: 0x00006f, Value: 0x80000488
+488      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+498       Entry: ID: 0x000809, Value: 0x0006e8
+6e8        Leaf: Addr: 0x3e954c, Size: 0x0001b8, Codepage: 1252
+188     Entry: ID: 0x00007a, Value: 0x800004a0
+4a0      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+4b0       Entry: ID: 0x000809, Value: 0x0006f8
+6f8        Leaf: Addr: 0x3e9704, Size: 0x000038, Codepage: 1252
+190     Entry: ID: 0x000082, Value: 0x800004b8
+4b8      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+4c8       Entry: ID: 0x000809, Value: 0x000708
+708        Leaf: Addr: 0x3e973c, Size: 0x000008, Codepage: 1252
+198     Entry: ID: 0x000083, Value: 0x800004d0
+4d0      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+4e0       Entry: ID: 0x000809, Value: 0x000718
+718        Leaf: Addr: 0x3e9744, Size: 0x000020, Codepage: 1252
+038   Entry: ID: 0x00000e, Value: 0x800001a0
+1a0    Name Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+1b0     Entry: ID: 0x00006d, Value: 0x800004e8
+4e8      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+4f8       Entry: ID: 0x000809, Value: 0x000728
+728        Leaf: Addr: 0x3e9764, Size: 0x000030, Codepage: 1252
+040   Entry: ID: 0x000018, Value: 0x800001b8
+1b8    Name Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+1c8     Entry: ID: 0x000001, Value: 0x80000500
+500      Language Table: Char: 0, Time: 00000000, Ver: 4/0, Num Names: 0, IDs: 1
+510       Entry: ID: 0x000409, Value: 0x000738
+738        Leaf: Addr: 0x3e9794, Size: 0x000056, Codepage: 1252
+ Resources start at offset: 0x748
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .text         000e265b  00401000  00401000  00001000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  1 .rdata        0000cb2a  004e4000  004e4000  000e4000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  2 .data         001a6000  004f1000  004f1000  000f1000  2**2
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .rsrc         000097ec  007e0000  007e0000  00297000  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+SYMBOL TABLE:
+no symbols
+
+
