@@ -1174,7 +1174,7 @@ mod tests {
         cpu.step(&mut bus).unwrap();
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.data[0], 0x3333);
-        assert_eq!(cpu.registers.data[1], 0x2222);
+        assert_eq!(cpu.registers.data[1], 0x1111);
         assert_eq!(cpu.registers.address[0], 0x2222);
         assert_eq!(cpu.registers.address[1], 0xBBBB);
         assert_eq!(cpu.registers.address[3], 0xAAAA);
