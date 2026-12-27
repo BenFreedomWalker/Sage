@@ -415,7 +415,7 @@ impl M68000 {
             let (result, carry) = if subtract {
                 let binary = destination as i32 - source as i32 - x as i32;
                 let mut adjusted = binary;
-                if (destination & 15) as i32 - (source & 15) as i32 - x as i32 < 0 { adjusted -= 6; }
+                if (destination & 15) as i32 - (source & 15) as i32 - (x as i32) < 0 { adjusted -= 6; }
                 let borrow = adjusted < 0;
                 if borrow { adjusted -= 0x60; }
                 (adjusted as u8, borrow)
