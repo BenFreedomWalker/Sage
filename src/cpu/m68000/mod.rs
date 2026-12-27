@@ -340,7 +340,23 @@ impl M68000 {
         let address = self.registers.pc;
         let opcode = self.fetch16(bus);
 
-        let cycles = if opcode & 0xF130 == 0xD100 || opcode & 0xF130 == 0x9100 {
+        let cycles = if opcode & 0xF138 == 0xB108 {
+            // CMPM: compare (Ay)+ with (Ax)+; X is unaffected.
+            let size_code = ((opcode >> 6) & 3) as u8;
+            if size_code == 3 { return Err(CpuFault::IllegalInstruction { opcode, address }); }
+            let size = 1u8 << size_code;
+            let source_reg = (opcode & 7) as usize;
+            let dest_reg = ((opcode >> 9) & 7) as usize;
+            let source_address = self.registers.address[source_reg];
+            let source = match size { 1 => bus.read8(source_address) as u32, 2 => bus.read16(source_address) as u32, _ => bus.read32(source_address) };
+            self.registers.address[source_reg] = source_address.wrapping_add(Self::ea_step(size, source_reg));
+            let dest_address = self.registers.address[dest_reg];
+            let destination = match size { 1 => bus.read8(dest_address) as u32, 2 => bus.read16(dest_address) as u32, _ => bus.read32(dest_address) };
+            self.registers.address[dest_reg] = dest_address.wrapping_add(Self::ea_step(size, dest_reg));
+            let result = destination.wrapping_sub(source) & Self::size_mask(size);
+            self.arithmetic_flags(destination, source, result, size, true, false);
+            12
+        } else if opcode & 0xF130 == 0xD100 || opcode & 0xF130 == 0x9100 {
             let subtract = opcode & 0xF000 == 0x9000;
             let size_code = ((opcode >> 6) & 3) as u8;
             if size_code == 3 { return Err(CpuFault::IllegalInstruction { opcode, address }); }
@@ -1834,7 +1850,32 @@ mod tests {
         assert_eq!(cpu.registers.data[0] & 0xFF, 9);
     }
 
-    #[test]\n    fn unknown_opcode_reports_its_address() {
+    #[test]\n    #[test]
+    fn cmpm_compares_postincrement_memory_operands_and_preserves_extend() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xB149); // CMPM.B (A1)+,(A0)+
+        bus.put16(0x202, 0xB349); // CMPM.W (A1)+,(A1)+
+        bus.write8(0x3000, 0x20);
+        bus.write8(0x4000, 0x10);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[0] = 0x4000;
+        cpu.registers.address[1] = 0x3000;
+        cpu.registers.status |= FLAG_X;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[0], 0x4001);
+        assert_eq!(cpu.registers.address[1], 0x3001);
+        assert_ne!(cpu.registers.status & FLAG_C, 0);
+        assert_ne!(cpu.registers.status & FLAG_X, 0);
+        bus.write16(0x3002, 0x1234);
+        bus.write16(0x3004, 0x1234);
+        cpu.registers.address[1] = 0x3002;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[1], 0x3006);
+        assert_ne!(cpu.registers.status & FLAG_Z, 0);
+    }
+
+    fn unknown_opcode_reports_its_address() {
         let mut bus = TestBus::new();
         bus.put16(0x200, 0xFFFF);
         let mut cpu = M68000::default();
