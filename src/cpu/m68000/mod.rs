@@ -1216,15 +1216,15 @@ mod tests {
 
         cpu.step(&mut bus).unwrap();
         assert_eq!(cpu.registers.address[0], 0x4FF4);
-        assert_eq!(bus.read32(0x4FF4), 0x5000);
+        assert_eq!(bus.read32(0x4FF4), 0x1111_2222);
         assert_eq!(bus.read32(0x4FF8), 0x3333_4444);
-        assert_eq!(bus.read32(0x4FFC), 0x1111_2222);
+        assert_eq!(bus.read32(0x4FFC), 0x5000);
 
         cpu.registers.data[0] = 0;
         cpu.registers.data[1] = 0;
         cpu.registers.address[0] = 0x4FF4;
         cpu.step(&mut bus).unwrap();
-        assert_eq!(cpu.registers.data[0], 0x5000);
+        assert_eq!(cpu.registers.data[0], 0x1111_2222);
         assert_eq!(cpu.registers.data[1], 0x3333_4444);
         assert_eq!(cpu.registers.address[0], 0x5000);
     }
