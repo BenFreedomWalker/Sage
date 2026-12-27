@@ -524,6 +524,41 @@ impl M68000 {
                 _ => unreachable!(),
             }
             6
+        } else if matches!(opcode >> 12, 0x9 | 0xB | 0xD)
+            && matches!((opcode >> 6) & 7, 3 | 7)
+        {
+            // ADDA, SUBA, CMPA: address arithmetic always operates at 32 bits.
+            let family = (opcode >> 12) as u8;
+            let destination = ((opcode >> 9) & 7) as usize;
+            let opmode = ((opcode >> 6) & 7) as u8;
+            let source_mode = ((opcode >> 3) & 7) as u8;
+            let source_reg = (opcode & 7) as usize;
+            let source_size = if opmode == 3 { 2 } else { 4 };
+            let valid = match source_mode {
+                0..=6 => true,
+                7 => source_reg <= 4,
+                _ => false,
+            };
+            if !valid {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let mut source = self.read_ea(bus, source_mode, source_reg, source_size)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            if source_size == 2 {
+                source = (source as u16 as i16 as i32) as u32;
+            }
+            let destination_value = self.registers.address[destination];
+            let result = match family {
+                0x9 | 0xB => destination_value.wrapping_sub(source),
+                0xD => destination_value.wrapping_add(source),
+                _ => unreachable!(),
+            };
+            if family == 0xB {
+                self.arithmetic_flags(destination_value, source, result, 4, true, false);
+            } else {
+                self.registers.address[destination] = result;
+            }
+            if source_mode == 0 { 8 } else { 8 }
         } else if matches!(opcode >> 12, 0x8 | 0x9 | 0xB | 0xC | 0xD) {
             let family = (opcode >> 12) as u8;
             let data_reg = ((opcode >> 9) & 7) as usize;
@@ -1611,6 +1646,48 @@ mod tests {
         let mut cpu = M68000::default();
         cpu.reset(0x8000, 0x200);
         assert_eq!(cpu.step(&mut bus), Err(CpuFault::DivisionByZero { opcode: 0x80C1, address: 0x200 }));
+    }
+
+    #[test]
+    fn adda_suba_and_cmpa_use_full_address_register_width() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xD3C0); // ADDA.W D0,A1
+        bus.put16(0x202, 0x93C1); // SUBA.W D1,A1
+        bus.put16(0x204, 0xB3C2); // CMPA.W D2,A1
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.data[0] = 0x0000_7FFF;
+        cpu.registers.data[1] = 0x0000_0002;
+        cpu.registers.data[2] = 0x0000_8000;
+        cpu.registers.address[1] = 0x0001_0000;
+
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[1], 0x0001_7FFF);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[1], 0x0001_7FFD);
+        let before = cpu.registers.address[1];
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[1], before);
+        assert_ne!(cpu.registers.status & FLAG_N, 0);
+    }
+
+    #[test]
+    fn adda_long_and_cmpa_preserve_extend_flag() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0xD5C0); // ADDA.L D0,A2
+        bus.put16(0x202, 0xB5C1); // CMPA.L D1,A2
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.address[2] = 0xFFFF_FFF0;
+        cpu.registers.data[0] = 0x30;
+        cpu.registers.data[1] = 0x20;
+        cpu.registers.status |= FLAG_X;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[2], 0x20);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.address[2], 0x20);
+        assert_ne!(cpu.registers.status & FLAG_X, 0);
+        assert_eq!(cpu.registers.status & FLAG_Z, 0);
     }
 
     fn unknown_opcode_reports_its_address() {
