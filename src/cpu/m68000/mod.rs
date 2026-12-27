@@ -1875,7 +1875,7 @@ mod tests {
         assert_ne!(cpu.registers.status & FLAG_Z, 0);
     }
 
-    fn unknown_opcode_reports_its_address() {
+    #[test]\n    fn unknown_opcode_reports_its_address() {
         let mut bus = TestBus::new();
         bus.put16(0x200, 0xFFFF);
         let mut cpu = M68000::default();
