@@ -340,7 +340,35 @@ impl M68000 {
         let address = self.registers.pc;
         let opcode = self.fetch16(bus);
 
-        let cycles = if opcode & 0xF138 == 0xB108 {
+        let cycles = if opcode & 0xFFC0 == 0x40C0 {
+            // MOVE SR,<ea>.
+            let mode = ((opcode >> 3) & 7) as u8;
+            let register = (opcode & 7) as usize;
+            let valid = mode == 0 || matches!(mode, 2..=6) || (mode == 7 && register <= 1);
+            if !valid {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            self.write_ea(bus, mode, register, 2, self.registers.status as u32)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })?;
+            if mode == 0 { 6 } else { 8 }
+        } else if opcode & 0xFFC0 == 0x44C0 || opcode & 0xFFC0 == 0x46C0 {
+            // MOVE <ea>,CCR / MOVE <ea>,SR.
+            let to_status = opcode & 0x0200 != 0;
+            let mode = ((opcode >> 3) & 7) as u8;
+            let register = (opcode & 7) as usize;
+            let valid = mode == 0 || matches!(mode, 2..=6) || (mode == 7 && register <= 4);
+            if !valid || (to_status && !self.supervisor()) {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let value = self.read_ea(bus, mode, register, 2)
+                .map_err(|_| CpuFault::IllegalInstruction { opcode, address })? as u16;
+            if to_status {
+                self.registers.status = value;
+            } else {
+                self.registers.status = (self.registers.status & 0xFF00) | (value & 0x00FF);
+            }
+            12
+        } else if opcode & 0xF138 == 0xB108 {
             // CMPM: compare (Ay)+ with (Ax)+; X is unaffected.
             let size_code = ((opcode >> 6) & 3) as u8;
             if size_code == 3 { return Err(CpuFault::IllegalInstruction { opcode, address }); }
@@ -1875,6 +1903,41 @@ mod tests {
     }
 
     #[test]
+    #[test]
+    fn move_status_register_in_both_directions() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x46FC); // MOVE.W #$2700,SR
+        bus.put16(0x202, 0x2700);
+        bus.put16(0x204, 0x40C0); // MOVE.W SR,D0
+        bus.put16(0x206, 0x44C1); // MOVE.W D1,CCR
+        bus.put16(0x208, 0x46C2); // MOVE.W D2,SR
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.status, 0x2700);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.data[0] & 0xFFFF, 0x2700);
+        cpu.registers.data[1] = 0x15;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.status, 0x2715);
+        cpu.registers.data[2] = 0x2000;
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.status, 0x2000);
+    }
+
+    #[test]
+    fn move_to_status_register_requires_supervisor_mode() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x46C0); // MOVE.W D0,SR
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.status &= !0x2000;
+        assert!(matches!(
+            cpu.step(&mut bus),
+            Err(CpuFault::IllegalInstruction { opcode: 0x46C0, address: 0x200 })
+        ));
+    }
+
     fn unknown_opcode_reports_its_address() {
         let mut bus = TestBus::new();
         bus.put16(0x200, 0xFFFF);
