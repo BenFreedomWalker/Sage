@@ -340,7 +340,19 @@ impl M68000 {
         let address = self.registers.pc;
         let opcode = self.fetch16(bus);
 
-        let cycles = if opcode & 0xFFC0 == 0x40C0 {
+        let cycles = if opcode == 0x4E73 {
+            // RTE: restore the saved status register and program counter.
+            if !self.supervisor() {
+                return Err(CpuFault::IllegalInstruction { opcode, address });
+            }
+            let sp = self.registers.address[7];
+            let restored_status = bus.read16(sp);
+            let restored_pc = bus.read32(sp.wrapping_add(2));
+            self.registers.address[7] = sp.wrapping_add(6);
+            self.registers.status = restored_status;
+            self.registers.pc = restored_pc;
+            20
+        } else if opcode & 0xFFC0 == 0x40C0 {
             // MOVE SR,<ea>.
             let mode = ((opcode >> 3) & 7) as u8;
             let register = (opcode & 7) as usize;
@@ -1904,6 +1916,30 @@ mod tests {
 
     #[test]
     #[test]
+    #[test]
+    fn rte_restores_status_and_program_counter() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4E73); // RTE
+        bus.put16(0x8000, 0x0015);
+        bus.put32(0x8002, 0x0000_1234);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.step(&mut bus).unwrap();
+        assert_eq!(cpu.registers.status, 0x0015);
+        assert_eq!(cpu.registers.pc, 0x1234);
+        assert_eq!(cpu.registers.address[7], 0x8006);
+    }
+
+    #[test]
+    fn rte_is_privileged() {
+        let mut bus = TestBus::new();
+        bus.put16(0x200, 0x4E73);
+        let mut cpu = M68000::default();
+        cpu.reset(0x8000, 0x200);
+        cpu.registers.status &= !0x2000;
+        assert!(matches!(cpu.step(&mut bus), Err(CpuFault::IllegalInstruction { opcode: 0x4E73, .. })));
+    }
+
     fn move_status_register_in_both_directions() {
         let mut bus = TestBus::new();
         bus.put16(0x200, 0x46FC); // MOVE.W #$2700,SR
